@@ -1,0 +1,43 @@
+  /* ---- Slide 11: Discovery ---- */
+  .slide-discovery{ background: var(--bg-page); }
+  .discovery-title{
+    position:absolute; left:102px; top:508px;
+    font-family: var(--font-serif); font-weight:400; font-size:102px; line-height:1.28;
+    color: var(--ink-plum); white-space:nowrap;
+  }
+  .discovery-panel{
+    position:absolute; right:0; top:0; width:1083px; height:1080px;
+    background: var(--white);
+  }
+
+  .hmw-card{
+    position:absolute; top:375px; width:437px; height:398px;
+    background: var(--white);
+    border:1px solid #e0a4e0; border-radius:24px;
+    box-shadow:0 4px 34px 0 rgba(120,57,114,0.17);
+    padding:28px;
+    overflow:hidden;
+  }
+  .hmw-card--1{ left:917px; }
+  .hmw-card--2{ left:1404px; width:436px; }
+
+  .hmw-card-pattern{
+    position:absolute; left:73px; top:-196px; width:593px; height:593px;
+  }
+  .hmw-card-icon{
+    position:relative; width:80px; height:80px;
+  }
+  .hmw-card-icon img{ width:100%; height:100%; object-fit:contain; }
+
+  .hmw-card{ display:flex; flex-direction:column; }
+  .hmw-card > .hmw-card-icon{ margin-bottom:auto; }
+  .hmw-label{
+    font-family: var(--font-body); font-weight:500; font-size:28px; line-height:1.5;
+    letter-spacing:2.8px; text-transform:uppercase; color:#b2b2b2;
+    position:relative; z-index:1;
+  }
+  .hmw-text{
+    font-family: var(--font-body); font-weight:500; font-size:28px; line-height:1.5;
+    color:#000; margin-top:20px;
+    position:relative; z-index:1;
+  }

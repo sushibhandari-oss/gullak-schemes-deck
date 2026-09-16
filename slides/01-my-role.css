@@ -1,0 +1,45 @@
+.slide-my-role{ background: var(--bg-page); }
+
+.slide-my-role .role-heading{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:60px; line-height:1.28; color: var(--ink-plum);
+}
+
+.slide-my-role .role-col-desc{
+  position:absolute; left:100px; top:100px; width:857px;
+  display:flex; flex-direction:column; gap:78px;
+}
+.slide-my-role .role-body{
+  display:flex; flex-direction:column; gap:30px;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-my-role .role-body p{ margin:0; }
+.slide-my-role .role-strong{ font-weight:500; color:#000; }
+
+.slide-my-role .role-col-team{
+  position:absolute; left:1299px; top:100px; width:410px;
+  display:flex; flex-direction:column; gap:65px;
+}
+.slide-my-role .role-team-list{
+  display:flex; flex-direction:column; gap:57px;
+}
+.slide-my-role .role-team-member{ display:flex; flex-direction:column; }
+.slide-my-role .role-team-name{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; color:#000;
+}
+.slide-my-role .role-team-name-bold{ font-weight:700; }
+.slide-my-role .role-team-title{
+  font-family: var(--font-body); font-weight:400;
+  font-size:32px; color:#7a7a7a;
+}
+
+.slide-my-role .role-col-duration{
+  position:absolute; left:100px; top:805px; width:410px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.slide-my-role .role-duration-value{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}

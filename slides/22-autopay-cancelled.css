@@ -1,0 +1,41 @@
+.slide-autopay-cancelled{ background: var(--bg-page); }
+.slide-autopay-cancelled .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:12px;
+  box-shadow: 0 4px 17px rgba(120,57,114,0.12);
+}
+.slide-autopay-cancelled .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-autopay-cancelled .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-autopay-cancelled .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-autopay-cancelled .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:24px; line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-autopay-cancelled .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:20px; line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-autopay-cancelled .hc-phone-bezel{
+  position:absolute; width:278.039px; height:592px;
+  background:#c1c1bf;
+  border:1px solid var(--white);
+  border-radius:25px;
+  box-shadow: 0 0 46.3px 0 rgba(0,0,0,0.15);
+}
+.slide-autopay-cancelled .hc-phone-screen{
+  position:absolute; width:269px; height:582px;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+  border-radius:20px;
+}
+.slide-autopay-cancelled .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}

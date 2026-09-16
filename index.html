@@ -1,0 +1,2217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Launching Jewellery Schemes on Gullak</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Marcellus&family=Poppins:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    /* ---- Figma source-of-truth tokens (mcp__claude_ai_Figma__get_variable_defs) ---- */
+    --brand-500:   #321e34;
+    --yellow:      #FFD36B;
+    --orange:      #FFB05A;
+    --grey-dark:   #848C8C;
+    --cta-green:   #236561;
+    --grey:        #CDD1D1;
+    --white:       #FFFFFF;
+    --grey-light:  #E9EBEB;
+
+    /* ---- additional raw values pulled per-slide from get_design_context ---- */
+    --bg-page:      #fbf8fc;
+    --ink-plum:     #5d405e;
+    --ink-plum-dim: #5f4d5e;
+    --ink-dark:     #3b403f;
+    --ink-grey:     #7a7a7a;
+    --border-lilac: #c8b0ca;
+    --card-stroke:  #e3d4e8;
+
+    /* ---- refined shadow/border treatment (softer, brand-tinted, shadow-only — no stroke) ---- */
+    --shadow-card:  0 1px 2px rgba(50,30,52,0.04), 0 20px 40px -22px rgba(50,30,52,0.20);
+    --shadow-phone: 0 1px 3px rgba(50,30,52,0.06), 0 30px 54px -20px rgba(50,30,52,0.28);
+    --phone-border: 1px solid rgba(30,18,32,0.14);
+
+    --font-serif: 'Marcellus', 'Iowan Old Style', 'Times New Roman', serif;
+    --font-body:  'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-wordmark: 'Poppins', -apple-system, sans-serif;
+    --font-label: 'DM Sans', -apple-system, sans-serif;
+
+    /* ================= DESIGN SYSTEM (redesign pass — no longer 1:1 with Figma) =================
+       A deliberate type scale, spacing grid, and card system applied uniformly across all 25
+       slides, replacing the per-frame values inherited from the original Figma export. */
+
+    /* -- type scale -- */
+    --fs-caption:  20px;   /* uppercase eyebrow / meta label */
+    --fs-small:    16px;   /* secondary / fine print */
+    --fs-body:     19px;   /* body copy, descriptions */
+    --fs-label:    22px;   /* card / component title (DM Sans semibold) */
+    --fs-h3:       32px;   /* sub-headline, pull-quote emphasis */
+    --fs-h2:       52px;   /* standard slide headline */
+    --fs-h1:       76px;   /* big single-word / hero slide headline */
+    --fs-display:  80px;   /* cover headline */
+    --fs-divider:  144px;  /* interstitial section-divider word */
+
+    /* -- spacing grid (8px base) -- */
+    --sp-1: 8px;
+    --sp-2: 16px;
+    --sp-3: 24px;
+    --sp-4: 32px;
+    --sp-5: 48px;
+    --sp-6: 64px;
+    --sp-7: 80px;
+    --sp-8: 96px;
+
+    /* -- card system -- */
+    --radius-sm: 16px;   /* small elements, badges, icon tiles */
+    --radius-md: 20px;   /* standard cards */
+    --radius-lg: 28px;   /* showcase containers, phone frames */
+    --card-pad:  var(--sp-4);
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0; padding:0; height:100%; background: var(--brand-500);
+    overflow:hidden; overscroll-behavior:none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,p{ margin:0; }
+  img,video{ display:block; }
+
+  /* ================= FRAME / SCALING MECHANICS ================= */
+  /* Adapted from reference decks: a fixed-size canvas matching the
+     Figma artboard exactly (1920x1080), uniformly scaled via JS
+     transform to fit any viewport, so pixel-for-pixel fidelity to the
+     Figma design holds at every screen size. */
+  .viewport-rotator{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 100vh;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    /* allow pinch-zoom (viewers may want to zoom into dense text on a phone)
+       but remove the double-tap-to-zoom delay/ambiguity on our own tap-nav */
+    touch-action: manipulation;
+  }
+  @media (orientation: portrait){
+    .viewport-rotator{
+      width: 100vh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+  }
+  .stage{
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--brand-500);
+    overflow:hidden;
+  }
+  .frame{
+    position:relative;
+    width:1920px; height:1080px;
+    flex:none;
+    background: var(--bg-page);
+    overflow:hidden;
+    transform-origin:center center;
+  }
+
+  .slide{
+    position:absolute; inset:0;
+    opacity:0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .slide.active{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .slide{ transition:opacity 0.15s linear; transform:none; }
+  }
+
+  /* ================= NAV / CHROME ================= */
+  .progress-track{
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:rgba(255,255,255,0.15);
+    z-index:20;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background: var(--cta-green);
+    transition:width 0.4s ease;
+  }
+  .tap-hint, .key-hint{
+    position:absolute;
+    bottom:28px; left:50%;
+    transform:translateX(-50%);
+    font-family: var(--font-body);
+    font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    color:rgba(255,255,255,0.55);
+    background:rgba(0,0,0,0.25);
+    padding:0.5em 1.1em;
+    border-radius:999px;
+    opacity:1;
+    transition:opacity 0.6s ease;
+    z-index:20;
+    pointer-events:none;
+  }
+  .key-hint.hidden, .tap-hint.hidden{ opacity:0; }
+  .tap-hint{ display:none; }
+  @media (hover:none) and (pointer:coarse){
+    .key-hint{ display:none; }
+    .tap-hint{ display:block; }
+  }
+
+  /* ---- interstitial / section-divider slide type ----
+     Structural base only. Each divider slide (4, 8, 10, 23) fully overrides
+     the visual treatment via its own scoped class to match the real Figma
+     template: bottom-left 160px Marcellus label + horizontal rule + dark
+     plum/green gradient background with tiled circular pattern textures. */
+  .slide-interstitial{
+    overflow:hidden;
+  }
+
+  /* Slide-specific rules are appended below by each build pass. */
+
+  /* ---- Slide 00: Cover ---- */
+  .slide-cover{ background: var(--bg-page); }
+  .cover-lockup{
+    position:absolute; left:60px; top:58px;
+    display:flex; align-items:center; gap:24.706px;
+  }
+  .cover-lockup .logo-group{
+    display:flex; align-items:center; gap:23.473px; height:84px;
+  }
+  .cover-lockup .logo-icon{ width:28.258px; height:38.177px; }
+  .cover-lockup .logo-wordmark{
+    font-family: var(--font-wordmark); font-weight:600;
+    font-size:48.434px; line-height:56.506px; color: var(--ink-dark);
+    white-space:nowrap;
+  }
+  .cover-lockup .lockup-x{
+    font-family: var(--font-serif); font-size:44.676px; line-height:1.28;
+    color: var(--ink-dark); white-space:nowrap;
+  }
+  .cover-lockup .partner-logo{ width:204.234px; height:51.063px; }
+
+  .cover-headline-block{
+    position:absolute; left:60px; top:609px; width:1142px;
+    display:flex; flex-direction:column; gap:39px;
+  }
+  .cover-headline{
+    font-family: var(--font-serif); font-weight:400;
+    font-size:var(--fs-display); line-height:1.28; color: var(--ink-plum);
+    width:1095px;
+  }
+  .cover-subtitle{
+    font-family: var(--font-body); font-weight:400;
+    font-size:40px; line-height:1.5; color: var(--ink-plum-dim); opacity:0.6;
+  }
+
+  .cover-panel{
+    position:absolute; left:1207px; top:0; width:763px; height:1080px;
+    overflow:hidden;
+    background:
+      linear-gradient(90deg, rgb(35,22,37) 0%, rgb(35,22,37) 100%),
+      linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+  }
+  .cover-panel .phone-frame{
+    position:absolute; left:154px; top:98px; width:436px; height:1099px;
+    border:2px solid var(--border-lilac); border-radius:var(--radius-lg);
+    box-shadow: 0 0 142.3px 0 rgba(193,169,195,0.22);
+    overflow:hidden;
+  }
+  .cover-panel .phone-frame img{
+    position:absolute; left:0; top:-4.7px; width:100%; height:auto;
+  }
+
+  /* ==================================================
+     Per-slide CSS, assembled from slides/*.css (01-24)
+     ================================================== */
+
+  /* ---- 01-my-role ---- */
+.slide-my-role{ background: var(--bg-page); }
+
+.slide-my-role .role-heading{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum);
+}
+
+.slide-my-role .role-col-desc{
+  position:absolute; left:100px; top:100px; width:857px;
+  display:flex; flex-direction:column; gap:78px;
+}
+.slide-my-role .role-body{
+  display:flex; flex-direction:column; gap:30px;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-my-role .role-body p{ margin:0; }
+.slide-my-role .role-strong{ font-weight:500; color:#000; }
+
+.slide-my-role .role-col-team{
+  position:absolute; left:1299px; top:100px; width:410px;
+  display:flex; flex-direction:column; gap:65px;
+}
+.slide-my-role .role-team-list{
+  display:flex; flex-direction:column; gap:57px;
+}
+.slide-my-role .role-team-member{ display:flex; flex-direction:column; }
+.slide-my-role .role-team-name{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; color:#000;
+}
+.slide-my-role .role-team-name-bold{ font-weight:700; }
+.slide-my-role .role-team-title{
+  font-family: var(--font-body); font-weight:400;
+  font-size:32px; color:#7a7a7a;
+}
+
+.slide-my-role .role-col-duration{
+  position:absolute; left:100px; top:805px; width:410px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.slide-my-role .role-duration-value{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+
+
+  /* ---- 02-about-gullak ---- */
+.slide-about-gullak{ background: var(--bg-page); }
+
+.slide-about-gullak .ag-heading{
+  position:absolute; left:100px; top:103px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum);
+  white-space:nowrap;
+}
+
+.slide-about-gullak .ag-body{
+  position:absolute; left:100px; top:212px; width:684px;
+  display:flex; flex-direction:column; gap:64px;
+}
+.slide-about-gullak .ag-intro{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a; margin:0;
+}
+
+.slide-about-gullak .ag-stats{
+  display:flex; flex-direction:column; gap:48px; width:627px;
+}
+.slide-about-gullak .ag-stat{
+  display:flex; align-items:center; gap:17px;
+}
+.slide-about-gullak .ag-stat-align-start{ align-items:flex-start; }
+.slide-about-gullak .ag-stat-icon{
+  flex:none; width:60px; height:60px; border-radius:999px;
+  background:var(--white); border:1px solid #e3d4e8;
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-about-gullak .ag-stat-icon img{ width:36px; height:36px; }
+.slide-about-gullak .ag-stat-text{
+  margin:0;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-about-gullak .ag-strong{ font-weight:500; color:#000; }
+
+.slide-about-gullak .ag-visual{
+  position:absolute; left:942px; top:0; width:978px; height:1080px;
+  overflow:hidden;
+}
+.slide-about-gullak .ag-visual img{
+  width:100%; height:100%; object-fit:cover;
+}
+
+
+  /* ---- 03-about-caratlane ---- */
+.slide-about-caratlane{ background: var(--bg-page); }
+
+.slide-about-caratlane .ac-heading{
+  position:absolute; left:100px; top:109px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum);
+  white-space:nowrap;
+}
+
+.slide-about-caratlane .ac-body{
+  position:absolute; left:100px; top:218px; width:684px;
+  display:flex; flex-direction:column; gap:64px;
+}
+.slide-about-caratlane .ac-intro{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a; margin:0;
+}
+
+.slide-about-caratlane .ac-stats{
+  display:flex; flex-direction:column; gap:48px; width:627px;
+}
+.slide-about-caratlane .ac-stat{
+  display:flex; align-items:center; gap:17px;
+}
+.slide-about-caratlane .ac-stat-align-start{ align-items:flex-start; }
+.slide-about-caratlane .ac-stat-icon{
+  flex:none; width:60px; height:60px; border-radius:999px;
+  background:var(--white); border:1px solid #e3d4e8;
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-about-caratlane .ac-stat-icon img{ width:40px; height:40px; }
+.slide-about-caratlane .ac-stat:first-child .ac-stat-icon img{ width:36px; height:36px; }
+.slide-about-caratlane .ac-stat-text{
+  margin:0;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-about-caratlane .ac-strong{ font-weight:500; color:#000; }
+
+.slide-about-caratlane .ac-visual{
+  position:absolute; left:942px; top:0; width:978px; height:1080px;
+  overflow:hidden;
+}
+.slide-about-caratlane .ac-visual img{
+  width:100%; height:100%; object-fit:cover;
+}
+
+
+  /* ---- 04-context ---- */
+/* This deck's real interstitial template is bottom-left label + rule + dark
+   textured background — different from the shared skeleton's placeholder
+   `.slide-interstitial` (centered label). Override fully here rather than
+   editing the shared base rule. */
+.slide-interstitial.slide-context{
+  display:block;
+  background:
+    linear-gradient(90deg, var(--brand-500) 0%, var(--brand-500) 100%),
+    linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+}
+.slide-context .interstitial-texture{
+  position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+}
+.slide-context .interstitial-texture-a{ left:calc(50% - 472.46px - 610.77px); }
+.slide-context .interstitial-texture-b{ left:calc(50% + 727.77px - 610.77px); }
+
+.slide-context .interstitial-label-row{
+  position:absolute; left:58px; top:805px; width:649px; padding:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-context .interstitial-label{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-divider); line-height:1.28; color: var(--white);
+  white-space:nowrap; margin:0;
+}
+.slide-context .interstitial-rule{
+  position:absolute; left:707px; top:922px; width:1145px; height:auto;
+}
+
+
+  /* ---- 05-what-are-schemes ---- */
+.slide-what-are-schemes{ background: var(--bg-page); }
+
+.slide-what-are-schemes .was-heading{
+  position:absolute; left:108px; top:109px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum);
+  white-space:nowrap;
+}
+
+.slide-what-are-schemes .was-bullets{
+  position:absolute; left:108px; top:251px; width:1664px;
+  display:flex; flex-direction:column; gap:24px;
+}
+.slide-what-are-schemes .was-bullet{ display:flex; gap:18px; align-items:flex-start; }
+.slide-what-are-schemes .was-bullet-icon{ flex:none; width:40.251px; height:54.251px; }
+.slide-what-are-schemes .was-bullet-text{
+  margin:0; width:1606px;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-what-are-schemes .was-strong{ font-weight:500; color:#000; }
+
+.slide-what-are-schemes .was-cards{
+  position:absolute; left:100px; top:512px; width:1728px;
+  display:flex; gap:57px; align-items:stretch;
+}
+.slide-what-are-schemes .was-card{
+  width:538px; background:var(--white);
+  border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+  padding:var(--card-pad);
+  display:flex; flex-direction:column; gap:52px;
+  overflow:hidden;
+}
+.slide-what-are-schemes .was-card-icon-backer{
+  position:relative; width:120px; height:120px; border-radius:var(--radius-md);
+  background:linear-gradient(to bottom, #f2edf2 0%, #f2edf2 60%, #cebbce 60%, #f4f0f4 100%);
+  overflow:hidden;
+}
+.slide-what-are-schemes .was-card-icon{
+  position:absolute; left:11.54px; top:5.77px; overflow:hidden;
+}
+.slide-what-are-schemes .was-card-icon-calendar{ width:97.12px; height:104.787px; }
+.slide-what-are-schemes .was-card-icon-calendar img{
+  position:absolute; left:0; top:-16.46%; width:100%; height:139.02%; object-fit:cover;
+}
+.slide-what-are-schemes .was-card-icon-square{ width:100px; height:100px; }
+.slide-what-are-schemes .was-card-icon-square img{ width:100%; height:100%; object-fit:cover; }
+
+.slide-what-are-schemes .was-card-copy{
+  display:flex; flex-direction:column; gap:8px;
+}
+.slide-what-are-schemes .was-card-title{
+  margin:0; font-family: var(--font-body); font-weight:500;
+  font-size:36px; line-height:1.5; color:#000;
+}
+.slide-what-are-schemes .was-card-desc{
+  margin:0; font-family: var(--font-body); font-weight:400;
+  font-size:32px; line-height:1.3; color:#7a7a7a; opacity:0.7;
+}
+
+
+  /* ---- 06-missing-behaviour ---- */
+.slide-missing-behaviour{ background: var(--bg-page); }
+
+.slide-missing-behaviour .mb-texture{
+  position:absolute; left:1252px; top:-17px; width:840px; height:1658px;
+}
+
+.slide-missing-behaviour .mb-heading{
+  position:absolute; left:108px; top:109px; width:859px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum); margin:0;
+}
+.slide-missing-behaviour .mb-intro{
+  position:absolute; left:108px; top:309px; width:960px; margin:0;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+
+.slide-missing-behaviour .mb-compare-row{
+  position:absolute; left:104px; top:580px;
+  display:flex; gap:42px; align-items:flex-start;
+}
+.slide-missing-behaviour .mb-compare-card{
+  background:var(--white); border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-card);
+  padding:0 28px 28px 28px;
+  display:flex; flex-direction:column; align-items:flex-start; gap:40px;
+  width:419px; overflow:hidden;
+}
+.slide-missing-behaviour .mb-tag{
+  display:flex; align-items:center; justify-content:center;
+  padding:10px; border-radius:0 0 16px 16px;
+  background:linear-gradient(to bottom, #f3dbf3, #f6f1f8);
+  font-family:'DM Sans', var(--font-body); font-weight:500;
+  font-size:18px; letter-spacing:0.72px; text-transform:uppercase; color:#534141;
+  white-space:nowrap; width:132px; box-sizing:border-box;
+}
+.slide-missing-behaviour .mb-tag-wide{ width:237px; }
+
+.slide-missing-behaviour .mb-compare-list{
+  display:flex; flex-direction:column; gap:30px; width:100%;
+}
+.slide-missing-behaviour .mb-compare-item{ display:flex; gap:8px; align-items:center; }
+.slide-missing-behaviour .mb-compare-item-wrap{ align-items:flex-start; }
+.slide-missing-behaviour .mb-compare-item p{
+  margin:0; font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-label); line-height:1.3; color:#7a7a7a; opacity:0.7;
+}
+.slide-missing-behaviour .mb-bullet-icon{ flex:none; width:40.251px; height:54.251px; }
+.slide-missing-behaviour .mb-bullet-icon-wrap{ height:36.251px; }
+
+.slide-missing-behaviour .mb-quote{
+  position:absolute;
+  background:var(--white); border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+  filter: drop-shadow(0 4px 7px rgba(120,57,114,0.17));
+  box-sizing:border-box;
+}
+.slide-missing-behaviour .mb-quote p{
+  margin:0; font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#616161; opacity:0.7;
+}
+.slide-missing-behaviour .mb-quote-1{ left:1395px; top:152px; width:455px; padding:28px 28px 44px; }
+.slide-missing-behaviour .mb-quote-2{ left:1333px; top:449px; width:431px; padding:53px 28px 28px; }
+.slide-missing-behaviour .mb-quote-3{ left:1441px; top:685px; width:409px; padding:28px 28px 44px; }
+
+.slide-missing-behaviour .mb-quote-badge{
+  position:absolute; width:69px; height:68px; border-radius:999px;
+  background:var(--white); border:1px solid var(--card-stroke);
+  filter: drop-shadow(0 4px 7px rgba(120,57,114,0.17));
+  display:flex; align-items:center; justify-content:center;
+  box-sizing:border-box;
+  /* anchored to the box's own corner so it tracks text-driven height changes,
+     instead of a hardcoded slide-relative position */
+  right:-30px; bottom:-30px;
+}
+.slide-missing-behaviour .mb-quote-badge img{ width:48px; height:48px; }
+.slide-missing-behaviour .mb-quote-badge-flip{ transform:rotate(180deg); }
+.slide-missing-behaviour .mb-quote-badge:not(.mb-quote-badge-flip){
+  right:auto; bottom:auto; left:-30px; top:-30px;
+}
+
+
+  /* ---- 07-opportunity ---- */
+  /* ---- Slide 07: The Opportunity ---- */
+  .slide-opportunity{ background: var(--bg-page); }
+  .opportunity-title{
+    position:absolute; left:100px; top:100px;
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h2); line-height:1.28;
+    color: var(--ink-plum);
+  }
+  .opportunity-intro{
+    position:absolute; left:100px; top:212px; width:960px;
+    font-family: var(--font-body); font-weight:400; font-size:36px; line-height:1.5;
+    color:#7a7a7a;
+  }
+  .opportunity-cards{
+    position:absolute; left:100px; top:426px;
+    display:flex; align-items:center; gap:43px;
+  }
+  .opportunity-card{
+    width:548px; height:417px;
+    background: var(--white);
+    border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-card);
+    padding:var(--card-pad);
+    display:flex; flex-direction:column; justify-content:center;
+    gap:20px;
+  }
+  .opportunity-card .step-label{
+    font-family:'DM Sans', var(--font-body); font-weight:500;
+    font-size:var(--fs-caption); line-height:1.5; letter-spacing:1.3px; text-transform:uppercase;
+    color:#b2b2b2;
+  }
+  .opportunity-card .card-title{
+    font-family: var(--font-body); font-weight:500; font-size:36px; line-height:1.5;
+    color:#000;
+  }
+  .opportunity-card .card-desc{
+    font-family: var(--font-body); font-weight:400; font-size:32px; line-height:1.4;
+    color:#616161; opacity:0.7;
+  }
+
+
+  /* ---- 08-success-metrics ---- */
+  /* ---- Slide 08: Success Metrics (interstitial) ---- */
+  .interstitial-success-metrics{
+    display:block; /* override base flex-centering */
+    background:
+      linear-gradient(90deg, var(--brand-500) 0%, var(--brand-500) 100%),
+      linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+    overflow:hidden;
+  }
+  .interstitial-success-metrics .interstitial-pattern{
+    position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+  }
+  .interstitial-success-metrics .interstitial-pattern-a{ left:calc(50% - 472.46px); transform:translateX(-50%); }
+  .interstitial-success-metrics .interstitial-pattern-b{ left:calc(50% + 727.77px); transform:translateX(-50%); }
+  .interstitial-success-metrics .interstitial-label-wrap{
+    position:absolute; left:58px; top:805px; padding:10px;
+    display:flex; align-items:center;
+  }
+  .interstitial-success-metrics .interstitial-label{
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-divider); line-height:1.28;
+    color: var(--white); white-space:nowrap;
+  }
+  .interstitial-success-metrics .interstitial-underline{
+    position:absolute; left:1259px; top:927px; width:593px; height:auto;
+  }
+
+
+  /* ---- 09-measure-success ---- */
+  /* ---- Slide 09: How will we measure success? ---- */
+  .slide-measure-success{ background: var(--bg-page); }
+  .measure-success-title{
+    position:absolute; left:100px; top:100px;
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h2); line-height:1.28;
+    color: var(--ink-plum);
+  }
+
+  .metric-card{
+    position:absolute; top:293px; width:542px; height:516px;
+    background: var(--white);
+    border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-card);
+    padding:var(--card-pad);
+    overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .metric-card--partnerships{ left:100px; }
+  .metric-card--sip{ left:689px; }
+  .metric-card--conversion{ left:1278px; }
+
+  .metric-card .metric-badge{ position:relative; width:181px; height:181px; flex:none; }
+  .metric-card .metric-badge-cap{
+    position:absolute; top:0; left:0; width:181px; height:108.6px;
+    background:#f2edf2; border-radius:var(--radius-md) 12px 0 0;
+  }
+  .metric-card .metric-badge-base{
+    position:absolute; top:108.6px; left:0; width:181px; height:72.4px;
+    background:linear-gradient(to bottom, #cebbce, #f4f0f4);
+    border-radius:0 0 12px 12px;
+  }
+  .metric-card .metric-badge-icon{
+    position:absolute; overflow:hidden;
+  }
+  .metric-card .metric-badge-icon img{ position:absolute; display:block; }
+
+  /* icon slot: partnerships (shop icon, simple cover fill) */
+  .metric-badge-icon--partnerships{ left:10px; top:13px; width:151px; height:150px; }
+  .metric-badge-icon--partnerships img{ left:0; top:0; width:100%; height:100%; object-fit:cover; }
+
+  /* icon slot: average SIP (money — tightly-cropped, transparent-bg icon) */
+  .metric-badge-icon--sip{ left:22px; top:23px; width:137px; height:136px; }
+  .metric-badge-icon--sip img{ left:0; top:0; width:100%; height:100%; object-fit:contain; }
+
+  /* icon slot: conversion (funnel — tightly-cropped, transparent-bg icon) */
+  .metric-badge-icon--conversion{ left:28px; top:31px; width:125px; height:124px; }
+  .metric-badge-icon--conversion img{ left:0; top:0; width:100%; height:100%; object-fit:contain; }
+
+  .metric-text-group{
+    display:flex; flex-direction:column; gap:23px; width:100%; flex:none;
+  }
+  .metric-card--conversion .metric-text-group{ gap:20px; }
+  .metric-card .metric-label{
+    font-family: var(--font-body); font-weight:500; font-size:var(--fs-caption); line-height:1.5;
+    letter-spacing:1.3px; text-transform:uppercase; color:#b2b2b2;
+    margin:0;
+  }
+  .metric-card .metric-text{
+    font-family: var(--font-body); font-weight:500; font-size:36px; line-height:1.5;
+    color:#000; margin:0;
+  }
+
+
+  /* ---- 10-design-solutions ---- */
+  /* ---- Slide 10: Design Solutions (interstitial) ---- */
+  .interstitial-design-solutions{
+    display:block; /* override base flex-centering */
+    background:
+      linear-gradient(90deg, var(--brand-500) 0%, var(--brand-500) 100%),
+      linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+    overflow:hidden;
+  }
+  .interstitial-design-solutions .interstitial-pattern{
+    position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+  }
+  .interstitial-design-solutions .interstitial-pattern-a{ left:calc(50% - 472.46px); transform:translateX(-50%); }
+  .interstitial-design-solutions .interstitial-pattern-b{ left:calc(50% + 727.77px); transform:translateX(-50%); }
+  .interstitial-design-solutions .interstitial-label-wrap{
+    position:absolute; left:58px; top:805px; padding:10px;
+    display:flex; align-items:center;
+  }
+  .interstitial-design-solutions .interstitial-label{
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-divider); line-height:1.28;
+    color: var(--white); white-space:nowrap;
+  }
+  .interstitial-design-solutions .interstitial-underline{
+    position:absolute; left:1259px; top:927px; width:593px; height:auto;
+  }
+
+
+  /* ---- 11-discovery ---- */
+  /* ---- Slide 11: Discovery ---- */
+  .slide-discovery{ background: var(--bg-page); }
+  .discovery-title{
+    position:absolute; left:102px; top:508px;
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h1); line-height:1.28;
+    color: var(--ink-plum); white-space:nowrap;
+  }
+  .discovery-panel{
+    position:absolute; right:0; top:0; width:1083px; height:1080px;
+    background: var(--white);
+  }
+
+  .hmw-card{
+    position:absolute; top:375px; width:437px; height:470px;
+    background: var(--white);
+    border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-card);
+    padding:var(--card-pad);
+    overflow:hidden;
+  }
+  .hmw-card--1{ left:917px; }
+  .hmw-card--2{ left:1404px; width:436px; }
+
+  .hmw-card-pattern{
+    position:absolute; left:73px; top:-196px; width:593px; height:593px;
+  }
+  .hmw-card-icon{
+    position:relative; width:80px; height:80px;
+  }
+  .hmw-card-icon img{ width:100%; height:100%; object-fit:contain; }
+
+  .hmw-card{ display:flex; flex-direction:column; }
+  .hmw-card > .hmw-card-icon{ margin-bottom:auto; }
+  .hmw-label{
+    font-family: var(--font-body); font-weight:500; font-size:var(--fs-caption); line-height:1.5;
+    letter-spacing:1.3px; text-transform:uppercase; color:#b2b2b2;
+    position:relative; z-index:1;
+  }
+  .hmw-text{
+    font-family: var(--font-body); font-weight:500; font-size:var(--fs-h3); line-height:1.5;
+    color:#000; margin-top:20px;
+    position:relative; z-index:1;
+  }
+
+
+  /* ---- 12-temporary-entry ---- */
+  /* ---- Slide 12: Temporary Entry Point / Separate Tab as Permanent Entry Point? ---- */
+  .slide-temporary-entry{ background: var(--bg-page); }
+  .te-title{
+    position:absolute; top:100px;
+    font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h2); line-height:1.28;
+    color: var(--ink-plum); white-space:nowrap;
+  }
+  .te-title--left{ left:86px; }
+  .te-title--right{ left:960px; }
+
+  .te-panel{
+    position:absolute; top:214px;
+    background: var(--white); border-radius:var(--radius-md);
+    box-shadow:var(--shadow-card);
+    height:767px;
+  }
+  .te-panel--left{
+    left:86px; width:833px;
+    display:flex; align-items:center; gap:52px;
+    padding:28px 40px;
+  }
+  .te-panel--right{
+    left:960px; width:885px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:70px 40px;
+  }
+
+  .te-phone-stack{ position:relative; width:336px; height:595px; flex:none; }
+  .te-phone-frame{
+    position:absolute; left:30px; top:0; width:279px; height:595px;
+    border: var(--phone-border); border-radius:var(--radius-md); overflow:hidden; box-shadow: var(--shadow-phone);
+  }
+  .te-phone-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .te-highlight-box{
+    position:absolute; left:0; top:260px; width:336px; height:262px;
+    background:rgba(240,237,222,0.07);
+    border:1px solid #eb9422; border-radius:var(--radius-md);
+  }
+  .te-caption{
+    font-family: var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.4;
+    color:#353535; opacity:0.7; width:362px;
+  }
+
+  .te-row{ display:flex; align-items:flex-start; gap:66px; width:100%; }
+  .te-nav-crop{
+    position:relative; flex:none; width:418px;
+    border: var(--phone-border); border-bottom-left-radius:44px; border-bottom-right-radius:44px; box-shadow: var(--shadow-phone);
+    overflow:hidden;
+  }
+  .te-nav-crop img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .te-row-text{
+    flex:1 0 0; min-width:0;
+    font-family: var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.4;
+    color:#353535; opacity:0.7;
+  }
+
+  .te-nav-crop--3tab{ height:113px; border-bottom-left-radius:43px; border-bottom-right-radius:43px; }
+  .te-nav-crop--4tab{ height:117px; }
+  .te-nav-crop--5tab{ height:116px; }
+
+
+  /* ---- 13-permanent-entry-browsing ---- */
+/* NOTE: uses 'DM Sans' (SemiBold) for column labels — not in the shared
+   Google Fonts <link> yet. Needs "DM+Sans:wght@600" added to index.html's
+   font link; falls back to var(--font-body) until then. */
+.slide-permanent-entry-browsing{ background: var(--bg-page); }
+.pebx-title{
+  position:absolute; left:100px; top:100px;
+  font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h2); line-height:1.28;
+  color: var(--ink-plum); white-space:nowrap;
+}
+.pebx-card{
+  position:absolute; left:86px; top:214px; width:1759px; height:767px;
+  background: var(--white); border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.pebx-content{
+  position:absolute; left:51px; top:38px;
+  display:flex; align-items:center; gap:226px;
+}
+.pebx-col{ display:flex; flex-direction:column; gap:37px; align-items:flex-start; }
+.pebx-col-header{ display:flex; align-items:center; gap:10px; height:36px; width:100%; }
+.pebx-bar{ width:6px; height:24px; background:#000; flex:none; }
+.pebx-col-label{
+  font-family:'DM Sans', var(--font-body); font-weight:600; font-size:var(--fs-label); line-height:1.5; color:#000;
+}
+.pebx-shot{
+  position:relative; width:279px; height:606px; overflow:hidden;
+  border: var(--phone-border); border-radius:var(--radius-md); flex:none; box-shadow: var(--shadow-phone);
+}
+.pebx-shot-cover{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
+.pebx-note{
+  position:absolute;
+  font-family: var(--font-body); font-weight:400; font-size:16px; line-height:1.4;
+  color:#353535; opacity:0.7;
+}
+.pebx-line{
+  position:absolute; height:6px; transform:rotate(180deg);
+}
+.pebx-line::before{
+  content:''; position:absolute; left:0; top:50%; width:calc(100% - 5px); height:1px;
+  background:#616161; transform:translateY(-50%);
+}
+.pebx-line::after{
+  content:''; position:absolute; right:0.9px; top:50%; width:4.08px; height:4.08px;
+  background:#616161; transform:translate(0,-50%) rotate(45deg);
+}
+
+
+  /* ---- 14-education ---- */
+.slide-education{ background: var(--bg-page); }
+.edu-white-panel{
+  position:absolute; right:0; top:0; width:1083px; height:1080px; background: var(--white);
+}
+.edu-title{
+  position:absolute; left:102px; top:508px;
+  font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h1); line-height:1.28;
+  color: var(--ink-plum); white-space:nowrap;
+}
+.edu-card{
+  position:absolute; top:375px; width:437px; height:470px;
+  background: var(--white); border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding:var(--card-pad); overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.edu-card-pattern{
+  position:absolute; left:73px; top:-196px; width:593px; height:593px;
+  pointer-events:none;
+}
+.edu-icon{ width:80px; height:80px; object-fit:contain; position:relative; z-index:1; }
+.edu-copy{
+  display:flex; flex-direction:column; gap:20px;
+  font-family: var(--font-body); font-weight:500; font-size:var(--fs-h3); line-height:1.5;
+  position:relative; z-index:1;
+}
+.edu-hmw{ color:#b2b2b2; letter-spacing:1.3px; text-transform:uppercase; font-size:var(--fs-caption); }
+.edu-question{ color:#000; }
+
+
+  /* ---- 15-hero-banner ---- */
+.slide-hero-banner{ background: var(--bg-page); }
+.hb-card{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white); border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.hb-phone-outer{
+  position:absolute; background: var(--white); border: var(--phone-border);
+  border-radius:var(--radius-lg); box-shadow: var(--shadow-phone);
+}
+.hb-phone-clip{ position:absolute; overflow:hidden; }
+
+.hb-note{ position:absolute; display:flex; flex-direction:column; gap:12px; }
+.hb-note-header{ display:flex; align-items:center; gap:10px; }
+.hb-bar{ width:6px; height:24px; background:#000; flex:none; }
+.hb-note-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600; font-size:var(--fs-label); line-height:1.5; color:#000;
+}
+.hb-note-body{
+  font-family: var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.4;
+  color:#353535; opacity:0.7;
+}
+.hb-connector{ position:absolute; display:block; }
+
+
+  /* ---- 16-setup-flow ---- */
+/* Same "HMW" card component pattern as slide 14 (education) — see that
+   slide's CSS if consolidating shared rules during final assembly. */
+.slide-setup-flow{ background: var(--bg-page); }
+.setup-white-panel{
+  position:absolute; right:0; top:0; width:1083px; height:1080px; background: var(--white);
+}
+.setup-title{
+  position:absolute; left:102px; top:508px;
+  font-family: var(--font-serif); font-weight:400; font-size:var(--fs-h1); line-height:1.28;
+  color: var(--ink-plum); white-space:nowrap;
+}
+.setup-card{
+  position:absolute; top:375px; width:437px; height:470px;
+  background: var(--white); border:1px solid var(--card-stroke); border-radius:var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding:var(--card-pad); overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.setup-card-pattern{
+  position:absolute; left:73px; top:-196px; width:593px; height:593px;
+  pointer-events:none;
+}
+.setup-icon{ width:80px; height:80px; object-fit:contain; position:relative; z-index:1; }
+.setup-copy{
+  display:flex; flex-direction:column; gap:20px;
+  font-family: var(--font-body); font-weight:500; font-size:var(--fs-h3); line-height:1.5;
+  position:relative; z-index:1;
+}
+.setup-hmw{ color:#b2b2b2; letter-spacing:1.3px; text-transform:uppercase; font-size:var(--fs-caption); }
+.setup-question{ color:#000; }
+
+
+  /* ---- 17-select-sip-amount ---- */
+.slide-select-sip-amount{ background: var(--bg-page); }
+.ssa-card{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white); border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.ssa-header{ position:absolute; display:flex; flex-direction:column; gap:17px; }
+.ssa-header-row{ display:flex; align-items:center; gap:10px; }
+.ssa-bar{ width:6px; height:24px; flex:none; }
+.ssa-header-title{ font-family:'DM Sans', var(--font-body); font-weight:600; font-size:var(--fs-label); line-height:1.5; white-space:nowrap; }
+.ssa-header-body{ font-family: var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7; }
+
+.ssa-phone-outer{
+  position:absolute; background: var(--white); border: var(--phone-border);
+  border-radius:var(--radius-lg); box-shadow: var(--shadow-phone);
+}
+.ssa-phone-clip{ position:absolute; overflow:hidden; border-radius:var(--radius-lg); border:0.5px solid var(--white); }
+.ssa-phone-clip img{ display:block; }
+.ssa-connector{ position:absolute; display:block; }
+
+
+  /* ---- 18-tcs-payment ---- */
+.slide-tcs-payment{ background: var(--bg-page); }
+.tp-card{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white); border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.tp-header{ position:absolute; display:flex; flex-direction:column; gap:17px; }
+.tp-header-row{ display:flex; align-items:center; gap:10px; }
+.tp-bar{ width:6px; height:24px; background:#000; flex:none; }
+.tp-header-title{ font-family:'DM Sans', var(--font-body); font-weight:600; font-size:var(--fs-label); line-height:1.5; color:#000; white-space:nowrap; }
+.tp-header-body{ font-family: var(--font-body); font-weight:400; font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7; }
+
+.tp-phone-outer{
+  position:absolute; background: var(--white); border: var(--phone-border);
+  border-radius:var(--radius-lg); box-shadow: var(--shadow-phone);
+}
+.tp-phone-clip{ position:absolute; overflow:hidden; border-radius:var(--radius-lg); border:0.5px solid var(--white); }
+.tp-phone-clip img{ display:block; }
+.tp-connector{ position:absolute; display:block; }
+
+
+  /* ---- 19-tracking-redemption ---- */
+.slide-tracking-redemption{ background: var(--bg-page); }
+.slide-tracking-redemption .tr-white-panel{
+  position:absolute; right:0; top:0; width:1083px; height:1080px;
+  background: var(--white);
+}
+.slide-tracking-redemption .tr-title{
+  position:absolute; left:102px; top:443px; width:735px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h1); line-height:1.28; color: var(--ink-plum);
+}
+.slide-tracking-redemption .hmw-card{
+  position:absolute; top:375px; width:437px; height:470px;
+  background: var(--white);
+  border:1px solid var(--card-stroke);
+  border-radius:var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding:var(--card-pad);
+  overflow:hidden;
+}
+.slide-tracking-redemption .hmw-card-pattern{
+  position:absolute; left:73px; top:-196px; width:593px; height:593px;
+}
+.slide-tracking-redemption .hmw-card-body{
+  position:relative;
+  display:flex; flex-direction:column; justify-content:space-between;
+  height:100%;
+}
+.slide-tracking-redemption .hmw-card-icon{ width:80px; height:80px; object-fit:contain; }
+.slide-tracking-redemption .hmw-card-text{
+  display:flex; flex-direction:column; gap:20px;
+  font-family: var(--font-body); font-weight:500;
+  font-size:var(--fs-h3); line-height:1.5;
+}
+.slide-tracking-redemption .hmw-label{
+  color:#b2b2b2; text-transform:uppercase; letter-spacing:1.3px; font-size:var(--fs-caption);
+}
+.slide-tracking-redemption .hmw-question{ color:#000; }
+
+
+  /* ---- 20-homepage-card ---- */
+.slide-homepage-card{ background: var(--bg-page); }
+.slide-homepage-card .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.slide-homepage-card .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-homepage-card .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-homepage-card .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-homepage-card .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:var(--fs-label); line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-homepage-card .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-homepage-card .hc-phone-bezel{
+  position:absolute;
+  background: var(--white);
+  border: var(--phone-border);
+  border-radius:var(--radius-lg);
+  box-shadow: var(--shadow-phone);
+}
+.slide-homepage-card .hc-phone-screen{
+  position:absolute;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+}
+.slide-homepage-card .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+.slide-homepage-card .hc-phone-screen-cropped img{
+  position:absolute; left:-61.94%; top:0; width:223.88%; height:100%;
+  object-fit:fill;
+}
+.slide-homepage-card .hc-highlight-box{
+  position:absolute; left:-17px; top:384.69px; width:313px; height:164px;
+  border-radius:var(--radius-md);
+  border:1px solid #eb9422;
+  background: rgba(240,237,222,0.23);
+  pointer-events:none;
+}
+
+
+  /* ---- 21-plan-completed ---- */
+.slide-plan-completed{ background: var(--bg-page); }
+.slide-plan-completed .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.slide-plan-completed .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-plan-completed .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-plan-completed .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-plan-completed .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:var(--fs-label); line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-plan-completed .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-plan-completed .hc-phone-bezel{
+  position:absolute;
+  background: var(--white);
+  border: var(--phone-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-phone);
+}
+.slide-plan-completed .hc-phone-screen{
+  position:absolute;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+}
+.slide-plan-completed .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+.slide-plan-completed .hc-phone-screen-cropped-21a img{
+  position:absolute; left:-54.89%; top:0; width:209.78%; height:100%;
+  object-fit:fill;
+}
+.slide-plan-completed .hc-phone-screen-cropped-21b img{
+  position:absolute; left:-0.02%; top:0; width:100.03%; height:118.07%;
+  object-fit:fill;
+}
+
+
+  /* ---- 22-autopay-cancelled ---- */
+.slide-autopay-cancelled{ background: var(--bg-page); }
+.slide-autopay-cancelled .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.slide-autopay-cancelled .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-autopay-cancelled .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-autopay-cancelled .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-autopay-cancelled .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:var(--fs-label); line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-autopay-cancelled .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-autopay-cancelled .hc-phone-bezel{
+  position:absolute; width:278.039px; height:592px;
+  background: var(--white);
+  border: var(--phone-border);
+  border-radius:var(--radius-lg);
+  box-shadow: var(--shadow-phone);
+}
+.slide-autopay-cancelled .hc-phone-screen{
+  position:absolute; width:269px; height:582px;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+  border-radius:var(--radius-lg);
+}
+.slide-autopay-cancelled .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+
+
+  /* ---- 23-impact ---- */
+.slide-interstitial.interstitial-impact{
+  display:block;
+  background:
+    linear-gradient(90deg, rgb(50,30,52) 0%, rgb(50,30,52) 100%),
+    linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+}
+.interstitial-impact .interstitial-pattern{
+  position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+}
+.interstitial-impact .interstitial-impact-label{
+  position:absolute; left:68px; top:815px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-divider); line-height:1.28; color: var(--white);
+  white-space:nowrap;
+}
+.interstitial-impact .interstitial-impact-line{
+  position:absolute; left:644px; top:927px; width:1208px; height:10px;
+  background: var(--white);
+}
+
+
+  /* ---- 24-poc-to-10-schemes ---- */
+.slide-poc{ background: var(--bg-page); }
+.slide-poc .poc-white-panel{
+  position:absolute; right:0; top:0; width:1078px; height:1080px;
+  background: var(--white);
+}
+.slide-poc .poc-text-block{
+  position:absolute; left:73px; top:202px; width:576px;
+  display:flex; flex-direction:column; gap:65px;
+}
+.slide-poc .poc-heading-group{
+  display:flex; flex-direction:column; gap:29px; width:545px;
+}
+.slide-poc .poc-heading{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h2); line-height:1.28; color: var(--ink-plum);
+}
+.slide-poc .poc-subtext{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7; width:529px;
+}
+.slide-poc .poc-stats-row{
+  display:flex; align-items:center; gap:124px;
+}
+.slide-poc .poc-stat{
+  display:flex; flex-direction:column; gap:10px;
+}
+.slide-poc .poc-stat-label{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-poc .poc-stat-value{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.28; color: var(--ink-plum);
+}
+.slide-poc .poc-inbound{
+  display:flex; flex-direction:column; gap:10px; width:100%;
+}
+.slide-poc .poc-inbound-label{
+  font-family: var(--font-body); font-weight:400;
+  font-size:var(--fs-body); line-height:1.4; color:#353535; opacity:0.7;
+  white-space:nowrap;
+}
+.slide-poc .poc-inbound-quote{
+  background:#f3eaf6;
+  border-left:5px solid var(--ink-plum);
+  border-radius:0 24px 24px 0;
+  padding:15px 15px 15px 30px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:var(--fs-h3); line-height:1.28; color: var(--ink-plum);
+}
+.slide-poc .poc-phone{
+  position:absolute;
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  box-shadow: var(--shadow-phone);
+}
+.slide-poc .poc-phone img{
+  position:absolute; left:-0.04%; top:-5.51%; width:100.07%; height:105.51%;
+  object-fit:fill;
+}
+.slide-poc .poc-phone-r2 img{
+  left:0; top:-5.52%; width:100%; height:105.52%;
+}
+
+  /* ---- 25-thanks ---- */
+.slide-thanks{
+  background: var(--bg-page);
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-thanks .thanks-text{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:96px; line-height:1.28; color: var(--ink-plum);
+  margin:0;
+}
+
+</style>
+</head>
+<body>
+
+<div class="viewport-rotator">
+  <div class="stage">
+    <div class="frame" id="frame">
+
+      <!-- SLIDE 00 — COVER -->
+      <section class="slide slide-cover active" data-slide="0" data-figma-node="393:488">
+        <div class="cover-lockup">
+          <div class="logo-group">
+            <img class="logo-icon" src="assets/00-cover/logo-mark.svg" alt="" />
+            <span class="logo-wordmark">Gullak</span>
+          </div>
+          <span class="lockup-x">x</span>
+          <img class="partner-logo" src="assets/00-cover/paraljel-logo.svg" alt="paraljel" />
+        </div>
+        <div class="cover-headline-block">
+          <h1 class="cover-headline">Launching Jewellery Schemes on Gullak: 0→1, scaling to 10+ schemes</h1>
+          <p class="cover-subtitle">Featuring Caratlane&rsquo;s 9+1 Scheme</p>
+        </div>
+        <div class="cover-panel">
+          <div class="phone-frame">
+            <img src="assets/00-cover/phone-mockup.png" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 01 — MY ROLE -->
+      <section class="slide slide-my-role" data-slide="1" data-figma-node="393:537">
+        <div class="role-col role-col-desc">
+          <h2 class="role-heading">My Role</h2>
+          <div class="role-body">
+            <p><span class="role-strong">I led the end-to-end design strategy &amp; delivery,</span> overseeing every stage to ensure accuracy, usability, and alignment with business goals.</p>
+            <p>I defined the overall experience, visual language, and interaction direction, <span class="role-strong">collaborating closely with the PM and developers</span> to translate complex savings rules into an intuitive digital flow.</p>
+          </div>
+        </div>
+        <div class="role-col role-col-team">
+          <h2 class="role-heading">Team</h2>
+          <div class="role-team-list">
+            <div class="role-team-member">
+              <p class="role-team-name role-team-name-bold">Sushma Bhandari (Me)</p>
+              <p class="role-team-title">Product Designer</p>
+            </div>
+            <div class="role-team-member">
+              <p class="role-team-name">Mrudula Battula</p>
+              <p class="role-team-title">Design Intern</p>
+            </div>
+            <div class="role-team-member">
+              <p class="role-team-name">Manju Bhargavi</p>
+              <p class="role-team-title">Associate Product Manager</p>
+            </div>
+          </div>
+        </div>
+        <div class="role-col role-col-duration">
+          <h2 class="role-heading">Duration</h2>
+          <p class="role-duration-value">~3 weeks</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 02 — ABOUT GULLAK -->
+      <section class="slide slide-about-gullak" data-slide="2" data-figma-node="393:556">
+        <h2 class="ag-heading">About Gullak</h2>
+        <div class="ag-body">
+          <p class="ag-intro">Gullak is a gold investment app that enables Indians to invest, lease and purchase Digital Gold &amp; Physical Gold.</p>
+          <div class="ag-stats">
+            <div class="ag-stat">
+              <span class="ag-stat-icon"><img src="assets/02-about-gullak/icon-people.png" alt="" /></span>
+              <p class="ag-stat-text"><span class="ag-strong">1.5M users</span></p>
+            </div>
+            <div class="ag-stat">
+              <span class="ag-stat-icon"><img src="assets/02-about-gullak/icon-star.png" alt="" /></span>
+              <p class="ag-stat-text"><span class="ag-strong">4.7 rating</span> on app store</p>
+            </div>
+            <div class="ag-stat">
+              <span class="ag-stat-icon"><img src="assets/02-about-gullak/icon-gold-bars.png" alt="" /></span>
+              <p class="ag-stat-text"><span class="ag-strong">1000kg Gold</span> sold so far</p>
+            </div>
+            <div class="ag-stat ag-stat-align-start">
+              <span class="ag-stat-icon"><img src="assets/02-about-gullak/icon-cash-in-hand.png" alt="" /></span>
+              <p class="ag-stat-text">Backed by <span class="ag-strong">YCombinator &amp; Chiratae Ventures</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="ag-visual">
+          <img src="assets/02-about-gullak/visual-panel.png" alt="Gullak app illustration: India's #1 Gold Savings App, showing coin delivery, jewellery redemption, SIPs from ₹100/day, and a gold-bar locker" />
+        </div>
+      </section>
+
+      <!-- SLIDE 03 — ABOUT CARATLANE -->
+      <section class="slide slide-about-caratlane" data-slide="3" data-figma-node="393:1113">
+        <h2 class="ac-heading">About CaratLane</h2>
+        <div class="ac-body">
+          <p class="ac-intro">CaratLane is an Indian jewellery brand that sells modern and affordable fine jewellery online and through its retail stores.</p>
+          <div class="ac-stats">
+            <div class="ac-stat">
+              <span class="ac-stat-icon"><img src="assets/03-about-caratlane/icon-people.png" alt="" /></span>
+              <p class="ac-stat-text"><span class="ac-strong">4M+ happy customers</span></p>
+            </div>
+            <div class="ac-stat">
+              <span class="ac-stat-icon"><img src="assets/03-about-caratlane/icon-shop.png" alt="" /></span>
+              <p class="ac-stat-text"><span class="ac-strong">300+ Stores</span> across India</p>
+            </div>
+            <div class="ac-stat ac-stat-align-start">
+              <span class="ac-stat-icon"><img src="assets/03-about-caratlane/icon-cash-in-hand.png" alt="" /></span>
+              <p class="ac-stat-text">Backed by <span class="ac-strong">TATA Group</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="ac-visual">
+          <img src="assets/03-about-caratlane/visual-panel.png" alt="CaratLane, a Tanishq Partnership: spotlit jewellery earrings on a podium" />
+        </div>
+      </section>
+
+      <!-- SLIDE 04 — CONTEXT (interstitial) -->
+      <section class="slide slide-interstitial slide-context" data-slide="4" data-figma-node="393:513">
+        <img class="interstitial-texture interstitial-texture-a" src="assets/04-context/texture-vector.svg" alt="" />
+        <img class="interstitial-texture interstitial-texture-b" src="assets/04-context/texture-vector.svg" alt="" />
+        <div class="interstitial-label-row">
+          <p class="interstitial-label">Context</p>
+        </div>
+        <img class="interstitial-rule" src="assets/04-context/line.svg" alt="" />
+      </section>
+
+      <!-- SLIDE 05 — WHAT ARE JEWELLERY SCHEMES? -->
+      <section class="slide slide-what-are-schemes" data-slide="5" data-figma-node="393:1304">
+        <h2 class="was-heading">What are jewellery schemes?</h2>
+        <div class="was-bullets">
+          <div class="was-bullet">
+            <img class="was-bullet-icon" src="assets/05-what-are-schemes/bullet-sparkle.svg" alt="" />
+            <p class="was-bullet-text">Jewellery Schemes are <span class="was-strong">structured savings plans</span> where customers make regular, often monthly payments over a set period to save money for a<span class="was-strong"> future jewellery purchase</span></p>
+          </div>
+          <div class="was-bullet">
+            <img class="was-bullet-icon" src="assets/05-what-are-schemes/bullet-sparkle.svg" alt="" />
+            <p class="was-bullet-text">Jewellery Schemes are <span class="was-strong">traditionally offline first experiences</span></p>
+          </div>
+        </div>
+        <div class="was-cards">
+          <div class="was-card">
+            <div class="was-card-icon-backer">
+              <div class="was-card-icon was-card-icon-calendar">
+                <img src="assets/05-what-are-schemes/icon-save-monthly.png" alt="" />
+              </div>
+            </div>
+            <div class="was-card-copy">
+              <p class="was-card-title">Save Monthly</p>
+              <p class="was-card-desc">Set aside a fixed amount each month.</p>
+            </div>
+          </div>
+          <div class="was-card">
+            <div class="was-card-icon-backer">
+              <div class="was-card-icon was-card-icon-square">
+                <img src="assets/05-what-are-schemes/icon-earn-benefits.png" alt="" />
+              </div>
+            </div>
+            <div class="was-card-copy">
+              <p class="was-card-title">Earn Exclusive Benefits</p>
+              <p class="was-card-desc">Get one month free or making charges off.</p>
+            </div>
+          </div>
+          <div class="was-card">
+            <div class="was-card-icon-backer">
+              <div class="was-card-icon was-card-icon-square">
+                <img src="assets/05-what-are-schemes/icon-redeem.png" alt="" />
+              </div>
+            </div>
+            <div class="was-card-copy">
+              <p class="was-card-title">Redeem with Ease</p>
+              <p class="was-card-desc">Use your savings to buy jewellery you love.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06 — GULLAK WAS MISSING USERS' HIGHEST-VALUE SAVINGS BEHAVIOUR -->
+      <section class="slide slide-missing-behaviour" data-slide="6" data-figma-node="393:1344">
+        <img class="mb-texture" src="assets/06-missing-behaviour/texture-bg.svg" alt="" />
+        <h2 class="mb-heading">Gullak was missing users&rsquo; highest-value savings behaviour</h2>
+        <p class="mb-intro">Talking to 50+ Gullak users revealed a pattern: their gold investments lived in two separate buckets - on Gullak and more in offline jewellery schemes</p>
+
+        <div class="mb-compare-row">
+          <div class="mb-compare-card">
+            <span class="mb-tag">Gullak</span>
+            <div class="mb-compare-list">
+              <div class="mb-compare-item">
+                <img class="mb-bullet-icon" src="assets/06-missing-behaviour/bullet-sparkle.svg" alt="" />
+                <p>Low Transaction value</p>
+              </div>
+              <div class="mb-compare-item mb-compare-item-wrap">
+                <img class="mb-bullet-icon mb-bullet-icon-wrap" src="assets/06-missing-behaviour/bullet-sparkle-wrap.svg" alt="" />
+                <p>Generic investment products</p>
+              </div>
+              <div class="mb-compare-item">
+                <img class="mb-bullet-icon" src="assets/06-missing-behaviour/bullet-sparkle.svg" alt="" />
+                <p>No tangible goal</p>
+              </div>
+            </div>
+          </div>
+          <div class="mb-compare-card">
+            <span class="mb-tag mb-tag-wide">Jewellery Schemes</span>
+            <div class="mb-compare-list">
+              <div class="mb-compare-item">
+                <img class="mb-bullet-icon" src="assets/06-missing-behaviour/bullet-sparkle.svg" alt="" />
+                <p>High Transaction value</p>
+              </div>
+              <div class="mb-compare-item">
+                <img class="mb-bullet-icon" src="assets/06-missing-behaviour/bullet-sparkle.svg" alt="" />
+                <p>Trusted jewellery brands</p>
+              </div>
+              <div class="mb-compare-item mb-compare-item-wrap">
+                <img class="mb-bullet-icon mb-bullet-icon-wrap" src="assets/06-missing-behaviour/bullet-sparkle-wrap.svg" alt="" />
+                <p>A tangible, aspirational reward</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-quote mb-quote-1">
+          <p>When I&rsquo;m putting away that much money every month, I want it to be with a jeweller I already know.</p>
+          <div class="mb-quote-badge mb-quote-badge-flip">
+            <img src="assets/06-missing-behaviour/icon-quote.png" alt="" />
+          </div>
+        </div>
+
+        <div class="mb-quote mb-quote-2">
+          <p>I usually decide on the jewellery first and then join the scheme.</p>
+          <div class="mb-quote-badge">
+            <img src="assets/06-missing-behaviour/icon-quote.png" alt="" />
+          </div>
+        </div>
+
+        <div class="mb-quote mb-quote-3">
+          <p>Different brands have different designs. If I&rsquo;m saving for something I&rsquo;ll wear later, I want to know exactly what my options are.</p>
+          <div class="mb-quote-badge mb-quote-badge-flip">
+            <img src="assets/06-missing-behaviour/icon-quote.png" alt="" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07 — THE OPPORTUNITY -->
+      <section class="slide slide-opportunity" data-slide="7" data-figma-node="393:1401">
+        <h2 class="opportunity-title">The Opportunity</h2>
+        <p class="opportunity-intro">Closing this gap meant bringing the trust and aspiration of offline schemes onto Gullak — one partner at a time.</p>
+        <div class="opportunity-cards">
+          <div class="opportunity-card">
+            <p class="step-label">Step 1</p>
+            <p class="card-title">Capture existing offline demand</p>
+            <p class="card-desc">Bring high-value jewellery savings from offline stores onto Gullak.</p>
+          </div>
+          <div class="opportunity-card">
+            <p class="step-label">Step 2</p>
+            <p class="card-title">Validate trust through CaratLane</p>
+            <p class="card-desc">Prove users would commit digitally with a trusted jewellery brand.</p>
+          </div>
+          <div class="opportunity-card">
+            <p class="step-label">Step 3</p>
+            <p class="card-title">Scale into a jewellery scheme marketplace</p>
+            <p class="card-desc">Expand from one partner into a platform for jewellery schemes across India.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08 — SUCCESS METRICS (interstitial) -->
+      <section class="slide slide-interstitial interstitial-success-metrics" data-slide="8" data-figma-node="393:519">
+        <img class="interstitial-pattern interstitial-pattern-a" src="assets/08-success-metrics/pattern-vector.svg" alt="" />
+        <img class="interstitial-pattern interstitial-pattern-b" src="assets/08-success-metrics/pattern-vector.svg" alt="" />
+        <div class="interstitial-label-wrap">
+          <p class="interstitial-label">Success Metrics</p>
+        </div>
+        <img class="interstitial-underline" src="assets/08-success-metrics/underline.svg" alt="" />
+      </section>
+
+      <!-- SLIDE 09 — HOW WILL WE MEASURE SUCCESS? -->
+      <section class="slide slide-measure-success" data-slide="9" data-figma-node="393:1423">
+        <h2 class="measure-success-title">How will we measure success?</h2>
+
+        <div class="metric-card metric-card--partnerships">
+          <div class="metric-badge">
+            <div class="metric-badge-cap"></div>
+            <div class="metric-badge-base"></div>
+            <div class="metric-badge-icon metric-badge-icon--partnerships">
+              <img src="assets/09-measure-success/shop-icon.png" alt="" />
+            </div>
+          </div>
+          <div class="metric-text-group">
+            <p class="metric-label">Partnerships:</p>
+            <p class="metric-text">New Jewellery Schemes Onboarded</p>
+          </div>
+        </div>
+
+        <div class="metric-card metric-card--sip">
+          <div class="metric-badge">
+            <div class="metric-badge-cap"></div>
+            <div class="metric-badge-base"></div>
+            <div class="metric-badge-icon metric-badge-icon--sip">
+              <img src="assets/09-measure-success/icon-money.png" alt="" />
+            </div>
+          </div>
+          <div class="metric-text-group">
+            <p class="metric-label">Average SIP Amount:</p>
+            <p class="metric-text">Average monthly investment per user</p>
+          </div>
+        </div>
+
+        <div class="metric-card metric-card--conversion">
+          <div class="metric-badge">
+            <div class="metric-badge-cap"></div>
+            <div class="metric-badge-base"></div>
+            <div class="metric-badge-icon metric-badge-icon--conversion">
+              <img src="assets/09-measure-success/icon-funnel.png" alt="" />
+            </div>
+          </div>
+          <div class="metric-text-group">
+            <p class="metric-label">Conversion:</p>
+            <p class="metric-text">Number of users who complete plan setup</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10 — DESIGN SOLUTIONS (interstitial) -->
+      <section class="slide slide-interstitial interstitial-design-solutions" data-slide="10" data-figma-node="393:525">
+        <img class="interstitial-pattern interstitial-pattern-a" src="assets/10-design-solutions/pattern-vector.svg" alt="" />
+        <img class="interstitial-pattern interstitial-pattern-b" src="assets/10-design-solutions/pattern-vector.svg" alt="" />
+        <div class="interstitial-label-wrap">
+          <p class="interstitial-label">Design Solutions</p>
+        </div>
+        <img class="interstitial-underline" src="assets/10-design-solutions/underline.svg" alt="" />
+      </section>
+
+      <!-- SLIDE 11 — DISCOVERY -->
+      <section class="slide slide-discovery" data-slide="11" data-figma-node="393:1455">
+        <h2 class="discovery-title">Discovery</h2>
+        <div class="discovery-panel"></div>
+
+        <div class="hmw-card hmw-card--1">
+          <img class="hmw-card-pattern" src="assets/11-discovery/card-pattern.svg" alt="" />
+          <div class="hmw-card-icon"><img src="assets/11-discovery/magnifying-glass.png" alt="" /></div>
+          <p class="hmw-label">HMW</p>
+          <p class="hmw-text">introduce jewellery schemes without disrupting Gullak's core saving experience?</p>
+        </div>
+
+        <div class="hmw-card hmw-card--2">
+          <img class="hmw-card-pattern" src="assets/11-discovery/card-pattern.svg" alt="" />
+          <div class="hmw-card-icon"><img src="assets/11-discovery/magnifying-glass.png" alt="" /></div>
+          <p class="hmw-label">HMW</p>
+          <p class="hmw-text">ensure discovery scales as more jewellery schemes get added over time?</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 12 — TEMPORARY ENTRY POINT / SEPARATE TAB AS PERMANENT ENTRY POINT? -->
+      <section class="slide slide-temporary-entry" data-slide="12" data-figma-node="393:1523">
+        <h2 class="te-title te-title--left">Temporary Entry Point</h2>
+        <h2 class="te-title te-title--right">Separate Tab as Permanent Entry Point?</h2>
+
+        <div class="te-panel te-panel--left">
+          <div class="te-phone-stack">
+            <div class="te-phone-frame">
+              <img src="assets/12-temporary-entry/phone-screenshot.png" alt="" />
+            </div>
+            <div class="te-highlight-box"></div>
+          </div>
+          <p class="te-caption">A banner on the home feed highlighted newly launched plans, serving as a short-term entry point for discovery.</p>
+        </div>
+
+        <div class="te-panel te-panel--right">
+          <div class="te-row">
+            <div class="te-nav-crop te-nav-crop--3tab">
+              <img src="assets/12-temporary-entry/nav-3tab.png" alt="" />
+            </div>
+            <p class="te-row-text">By default, Gullak's bottom nav had 3 tabs — Home, Gullaks, and Dashboard.</p>
+          </div>
+          <div class="te-row">
+            <div class="te-nav-crop te-nav-crop--4tab">
+              <img src="assets/12-temporary-entry/nav-4tab.png" alt="" />
+            </div>
+            <p class="te-row-text">Some user cohorts also saw a 4th tab — Refer, which drove low-cost user acquisition, so we didn't want to deprioritize for a newer, unproven feature.</p>
+          </div>
+          <div class="te-row">
+            <div class="te-nav-crop te-nav-crop--5tab">
+              <img src="assets/12-temporary-entry/nav-5tab.png" alt="" />
+            </div>
+            <p class="te-row-text">Adding jewellery schemes as a 5th tab would have crowded the navigation further. We ruled this out and decided to house it on the home page.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13 — PERMANENT ENTRY POINT & SCHEME BROWSING EXPERIENCE -->
+      <section class="slide slide-permanent-entry-browsing" data-slide="13" data-figma-node="393:1576">
+        <h2 class="pebx-title">Permanent Entry Point &amp; Scheme Browsing Experience</h2>
+        <div class="pebx-card">
+          <div class="pebx-content">
+            <div class="pebx-col" style="width:368px;">
+              <div class="pebx-col-header"><span class="pebx-bar"></span><span class="pebx-col-label">Homepage Dedicated Section</span></div>
+              <div class="pebx-shot">
+                <img src="assets/13-permanent-entry-browsing/homepage-dedicated-section.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;" />
+              </div>
+            </div>
+            <div class="pebx-col" style="width:368px;">
+              <div class="pebx-col-header"><span class="pebx-bar"></span><span class="pebx-col-label">Benefit Based Grouping</span></div>
+              <div class="pebx-shot">
+                <img src="assets/13-permanent-entry-browsing/benefit-based-grouping.png" alt="" class="pebx-shot-cover" />
+              </div>
+            </div>
+            <div class="pebx-col" style="width:382px;">
+              <div class="pebx-col-header"><span class="pebx-bar"></span><span class="pebx-col-label">Scannable Browsing with Filters</span></div>
+              <div class="pebx-shot">
+                <img src="assets/13-permanent-entry-browsing/scannable-browsing.png" alt="" class="pebx-shot-cover" />
+              </div>
+            </div>
+
+            <p class="pebx-note" style="left:305px;top:284px;width:168px;">Brands to evoke trust</p>
+            <p class="pebx-note" style="left:305px;top:417px;width:168px;">Brand Agnostic Premium Look &amp; Feel</p>
+            <p class="pebx-note" style="left:916px;top:290px;width:168px;">Navigation to explore &amp; view own schemes</p>
+            <p class="pebx-note" style="left:916px;top:479px;width:168px;">Highlight payment methods available</p>
+            <p class="pebx-note" style="left:1506px;top:249px;width:168px;">Brand Callout</p>
+            <p class="pebx-note" style="left:1506px;top:502px;width:140px;">Carousel to browse jewellery</p>
+
+            <div class="pebx-line" style="left:184px;top:295px;width:113px;"></div>
+            <div class="pebx-line" style="left:851px;top:304px;width:56px;"></div>
+            <div class="pebx-line" style="left:1233px;top:260px;width:262px;"></div>
+            <div class="pebx-line" style="left:1297px;top:513px;width:198px;"></div>
+            <div class="pebx-line" style="left:772px;top:492px;width:135px;"></div>
+            <div class="pebx-line" style="left:231px;top:427px;width:66px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14 — EDUCATION -->
+      <section class="slide slide-education" data-slide="14" data-figma-node="393:1472">
+        <div class="edu-white-panel"></div>
+        <h2 class="edu-title">Education</h2>
+
+        <div class="edu-card" style="left:917px;">
+          <img class="edu-card-pattern" src="assets/14-education/card-pattern.svg" alt="" />
+          <img class="edu-icon" src="assets/14-education/magnifying-glass.png" alt="" />
+          <div class="edu-copy">
+            <p class="edu-hmw">HMW</p>
+            <p class="edu-question">help users trust an unfamiliar financial commitment within seconds of landing on the screen?</p>
+          </div>
+        </div>
+
+        <div class="edu-card" style="left:1404px; width:436px;">
+          <img class="edu-card-pattern" src="assets/14-education/card-pattern.svg" alt="" />
+          <img class="edu-icon" src="assets/14-education/magnifying-glass.png" alt="" />
+          <div class="edu-copy">
+            <p class="edu-hmw">HMW</p>
+            <p class="edu-question">help users understand the value &amp; mechanics of the scheme without feeling overwhelmed?</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15 — HERO IMAGE BANNER -->
+      <section class="slide slide-hero-banner" data-slide="15" data-figma-node="393:1615">
+        <div class="hb-card">
+
+          <!-- Left phone: 9+1 scheme hero (bottom deliberately unrounded/cut, simulating a scrolled screen) -->
+          <div class="hb-phone-outer" style="left:55px; top:73px; width:279px; height:690px;">
+            <div class="hb-phone-clip" style="left:4px; top:4px; width:270px; height:686px; border-radius:var(--radius-lg) 20px 0 0;">
+              <img src="assets/15-hero-banner/scheme-screenshot.png" alt="" style="position:absolute;left:0;top:-0.18%;width:100%;height:237.36%;" />
+            </div>
+          </div>
+
+          <div class="hb-note" style="left:427px; top:181px; width:368px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Hero image banner</span></div>
+            <p class="hb-note-body">The familiar &ldquo;9+1&rdquo; term paired with aspirational jewellery visuals &mdash; positioning the plan as both trusted and desirable upfront.</p>
+          </div>
+          <div class="hb-note" style="left:427.5px; top:430px; width:296px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Rotating Trust Markers</span></div>
+            <p class="hb-note-body">Enrolment numbers placed in the first fold, reinforcing credibility from the very start.</p>
+          </div>
+          <div class="hb-note" style="left:427px; top:683px; width:368px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Simple Scannable Steps</span></div>
+            <p class="hb-note-body">The scheme broken into 3 concise steps, reducing cognitive load and helping users progress without hesitation.</p>
+          </div>
+
+          <img class="hb-connector" src="assets/15-hero-banner/connector-a.svg" alt="" style="left:274px; top:193px; width:136px; height:8.301px;" />
+          <img class="hb-connector" src="assets/15-hero-banner/connector-c.svg" alt="" style="left:292.56px; top:443.71px; width:117.436px; height:8.403px;" />
+          <img class="hb-connector" src="assets/15-hero-banner/connector-b.svg" alt="" style="left:282.6px; top:696.66px; width:127.4px; height:9.653px;" />
+
+          <!-- Right phone: Plan Benefits — same tall screenshot asset as the left phone / cover slide, scrolled further down to reveal the benefits list -->
+          <div class="hb-phone-outer" style="left:905px; top:73px; width:279px; height:694px;">
+            <div class="hb-phone-clip" style="left:4px; top:4px; width:270px; height:686px; border-radius:var(--radius-lg);">
+              <img src="assets/15-hero-banner/plan-benefits-screenshot.png" alt="" style="position:absolute;left:0;top:-695px;width:270px;height:1614px;" />
+            </div>
+          </div>
+
+          <div class="hb-note" style="left:1297px; top:169px; width:368px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Trust, Made Explicit</span></div>
+            <p class="hb-note-body">CaratLane and Tata Group branding shown clearly &mdash; anchoring savings to names users already trust.</p>
+          </div>
+          <div class="hb-note" style="left:1297px; top:398px; width:296px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Reasons to Invest</span></div>
+            <p class="hb-note-body">The benefits section is designed to show practical value, making it easy for users to see how the plan fits their goals.</p>
+          </div>
+          <div class="hb-note" style="left:1297px; top:666px; width:368px;">
+            <div class="hb-note-header"><span class="hb-bar"></span><span class="hb-note-title">Secondary Actions</span></div>
+            <p class="hb-note-body">FAQs and store details grouped at the end, keeping the core flow clear while still staying accessible.</p>
+          </div>
+
+          <img class="hb-connector" src="assets/15-hero-banner/connector-d.svg" alt="" style="left:1140px; top:181px; width:136.314px; height:8.322px;" />
+          <img class="hb-connector" src="assets/15-hero-banner/connector-e.svg" alt="" style="left:1140px; top:410.81px; width:136.314px; height:8.322px;" />
+          <img class="hb-connector" src="assets/15-hero-banner/connector-f.svg" alt="" style="left:1148.26px; top:679.62px; width:128.056px; height:9.704px;" />
+        </div>
+      </section>
+
+      <!-- SLIDE 16 — SETUP FLOW (same card component pattern as slide 14 Education) -->
+      <section class="slide slide-setup-flow" data-slide="16" data-figma-node="393:1489">
+        <div class="setup-white-panel"></div>
+        <h2 class="setup-title">Setup Flow</h2>
+
+        <div class="setup-card" style="left:917px;">
+          <img class="setup-card-pattern" src="assets/16-setup-flow/card-pattern.svg" alt="" />
+          <img class="setup-icon" src="assets/16-setup-flow/magnifying-glass.png" alt="" />
+          <div class="setup-copy">
+            <p class="setup-hmw">HMW</p>
+            <p class="setup-question">make the bonus feel like a tangible reward, not just a number?</p>
+          </div>
+        </div>
+
+        <div class="setup-card" style="left:1404px; width:436px;">
+          <img class="setup-card-pattern" src="assets/16-setup-flow/card-pattern.svg" alt="" />
+          <img class="setup-icon" src="assets/16-setup-flow/magnifying-glass.png" alt="" />
+          <div class="setup-copy">
+            <p class="setup-hmw">HMW</p>
+            <p class="setup-question">make a long list of binding T&amp;Cs feel manageable rather than overwhelming?</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17 — SELECT SIP AMOUNT / SUMMARY / ADD ADDRESS -->
+      <section class="slide slide-select-sip-amount" data-slide="17" data-figma-node="393:1677">
+        <div class="ssa-card">
+
+          <div class="ssa-header" style="left:71px; top:69px; width:368px;">
+            <div class="ssa-header-row"><span class="ssa-bar" style="background:#000;"></span><span class="ssa-header-title" style="color:#000;">Select SIP Amount</span></div>
+            <p class="ssa-header-body">Real jewellery imagery used to make the bonus feel aspirational, not just numerical.</p>
+          </div>
+          <div class="ssa-header" style="left:675px; top:69px; width:368px;">
+            <div class="ssa-header-row"><span class="ssa-bar" style="background:#000;"></span><span class="ssa-header-title" style="color:#000;">Summary Screen</span></div>
+            <p class="ssa-header-body">An animated confetti moment marks the bonus being unlocked &mdash; turning a static confirmation into a small delight.</p>
+          </div>
+          <div class="ssa-header" style="left:1279px; top:69px; width:368px;">
+            <div class="ssa-header-row"><span class="ssa-bar" style="background:#000;"></span><span class="ssa-header-title" style="color:#000;">Add Address</span></div>
+            <p class="ssa-header-body">Collected upfront with context &mdash; explaining why it&rsquo;s needed (voucher delivery if unredeemed) to avoid friction.</p>
+          </div>
+
+          <div class="ssa-phone-outer" style="left:65px; top:269px; width:278.039px; height:592px;">
+            <div class="ssa-phone-clip" style="left:5px; top:5px; width:269px; height:582px;">
+              <img src="assets/17-select-sip-amount/select-sip-amount.png" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+          <div class="ssa-phone-outer" style="left:672.04px; top:269px; width:278.039px; height:592px;">
+            <div class="ssa-phone-clip" style="left:7.96px; top:9px; width:263px; height:575px;">
+              <img src="assets/17-select-sip-amount/summary-screen.gif" alt="" style="position:absolute;left:-1.86%;top:-0.7%;width:103.75%;height:101.22%;" />
+            </div>
+          </div>
+          <div class="ssa-phone-outer" style="left:1279.08px; top:269px; width:278.039px; height:592px;">
+            <div class="ssa-phone-clip" style="left:5px; top:5px; width:269px; height:582px;">
+              <img src="assets/17-select-sip-amount/add-address.png" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+
+          <img class="ssa-connector" src="assets/17-select-sip-amount/connector-arrow.svg" alt="" style="left:313.5px; top:570.5px; width:360.58px; height:264.853px;" />
+          <img class="ssa-connector" src="assets/17-select-sip-amount/connector-arrow.svg" alt="" style="left:921px; top:570.5px; width:360.58px; height:264.853px;" />
+        </div>
+      </section>
+
+      <!-- SLIDE 18 — VIEW & SIGN T&Cs / PAYMENT / SUCCESS -->
+      <section class="slide slide-tcs-payment" data-slide="18" data-figma-node="393:1723">
+        <div class="tp-card">
+
+          <div class="tp-header" style="left:71px; top:69px; width:368px;">
+            <div class="tp-header-row"><span class="tp-bar"></span><span class="tp-header-title">View &amp; Sign T&amp;Cs</span></div>
+            <p class="tp-header-body">Deal-breaking terms surfaced as scannable cards at the top, before the dense legal text below.</p>
+          </div>
+          <div class="tp-header" style="left:675px; top:69px; width:398px;">
+            <div class="tp-header-row"><span class="tp-bar"></span><span class="tp-header-title">Payment Screen</span></div>
+            <p class="tp-header-body">Familiar UPI-based autosave flow, reinforced with &ldquo;100% secured payment&rdquo; for confidence at the commitment moment.</p>
+          </div>
+          <div class="tp-header" style="left:1279px; top:69px; width:368px;">
+            <div class="tp-header-row"><span class="tp-bar"></span><span class="tp-header-title">Success Screen</span></div>
+            <p class="tp-header-body">CaratLane&rsquo;s treasure chest imagery used for the success state &mdash; tying back to the brand users are committing to.</p>
+          </div>
+
+          <div class="tp-phone-outer" style="left:65px; top:269px; width:278.039px; height:592px;">
+            <div class="tp-phone-clip" style="left:5px; top:5px; width:269px; height:582px;">
+              <img src="assets/18-tcs-payment/tcs.png" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+          <div class="tp-phone-outer" style="left:672.04px; top:269px; width:278.039px; height:592px;">
+            <div class="tp-phone-clip" style="left:5px; top:5px; width:269px; height:582px;">
+              <img src="assets/18-tcs-payment/payment.png" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+          <div class="tp-phone-outer" style="left:1279.08px; top:264px; width:278.039px; height:592px;">
+            <div class="tp-phone-clip" style="left:5px; top:5px; width:269px; height:582px; border-radius:var(--radius-lg);">
+              <img src="assets/18-tcs-payment/success.gif" alt="" style="width:100%;height:100%;object-fit:cover;" />
+            </div>
+          </div>
+
+          <img class="tp-connector" src="assets/18-tcs-payment/connector-b.svg" alt="" style="left:261px; top:571px; width:413.08px; height:264.853px;" />
+          <img class="tp-connector" src="assets/18-tcs-payment/connector-a.svg" alt="" style="left:921px; top:570.5px; width:360.58px; height:264.853px;" />
+        </div>
+      </section>
+
+<section class="slide slide-tracking-redemption" data-slide="19" data-figma-node="393:1506">
+  <div class="tr-white-panel"></div>
+  <h1 class="tr-title">Tracking &amp; Redemption</h1>
+
+  <div class="hmw-card" style="left:918px;">
+    <img class="hmw-card-pattern" src="assets/19-tracking-redemption/card-pattern.svg" alt="" />
+    <div class="hmw-card-body">
+      <img class="hmw-card-icon" src="assets/19-tracking-redemption/magnifying-glass.png" alt="" />
+      <div class="hmw-card-text">
+        <p class="hmw-label">HMW</p>
+        <p class="hmw-question">make a 9-month, locked-in commitment feel motivating rather than passive?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hmw-card" style="left:1403px;">
+    <img class="hmw-card-pattern" src="assets/19-tracking-redemption/card-pattern.svg" alt="" />
+    <div class="hmw-card-body">
+      <img class="hmw-card-icon" src="assets/19-tracking-redemption/magnifying-glass.png" alt="" />
+      <div class="hmw-card-text">
+        <p class="hmw-label">HMW</p>
+        <p class="hmw-question">turn the end of a long commitment into a moment worth celebrating?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide-homepage-card" data-slide="20" data-figma-node="393:1759">
+  <div class="hc-showcase">
+    <div class="hc-col" style="left:71px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Homepage Card</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">A glanceable card on the home screen shows saved amount and progress.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:65px; top:246.31px; width:279.855px; height:629.17px;">
+      <div class="hc-phone-screen" style="left:4.03px; top:4.03px; width:272.049px; height:619.546px; border-radius:var(--radius-lg);">
+        <img src="assets/20-homepage-card/homepage-card-screen.png" alt="Homepage card screen" />
+      </div>
+      <div class="hc-highlight-box"></div>
+    </div>
+
+    <div class="hc-col" style="left:675px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Plan Details</p>
+      </div>
+      <p class="hc-caption-desc" style="width:398px;">Progress, SIP details, and transaction history consolidated in one place.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:675px; top:246.31px; width:279.855px; height:629.17px;">
+      <div class="hc-phone-screen" style="left:4.03px; top:4.03px; width:272.049px; height:619.546px; border-radius:var(--radius-lg);">
+        <img src="assets/20-homepage-card/plan-details-screen.png" alt="Plan details screen" />
+      </div>
+    </div>
+
+    <div class="hc-col" style="left:1279px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Monthly SIP Confirmation</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">Each SIP confirmation shows the jewellery slowly &ldquo;coming to life&rdquo;</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:1279px; top:241px; width:291.694px; height:634.484px;">
+      <div class="hc-phone-screen hc-phone-screen-cropped" style="left:5.5px; top:4.12px; width:279.594px; height:625.958px; border-radius:var(--radius-md);">
+        <img src="assets/20-homepage-card/monthly-sip-confirmation.gif" alt="Monthly SIP confirmation screen" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide-plan-completed" data-slide="21" data-figma-node="393:1792">
+  <div class="hc-showcase">
+    <div class="hc-col" style="left:71px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Plan Completed</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">Opening the app greets users with the jewellery fully formed. A celebratory moment marking the goal achieved.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:65px; top:246.32px; width:307.542px; height:628.684px; border-radius:var(--radius-lg);">
+      <div class="hc-phone-screen hc-phone-screen-cropped-21a" style="left:7.5px; top:5.45px; width:293.222px; height:615.766px; border-radius:var(--radius-lg);">
+        <img src="assets/21-plan-completed/plan-completed-jewellery.gif" alt="Jewellery fully formed" />
+      </div>
+    </div>
+
+    <div class="hc-col" style="left:675px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">How to Redeem?</p>
+      </div>
+      <p class="hc-caption-desc" style="width:398px;">Redemption offered both in-store and online similar to flexibility users valued in offline schemes.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:675px; top:246px; width:292.129px; height:622px;">
+      <div class="hc-phone-screen hc-phone-screen-cropped-21b" style="left:5.25px; top:6.31px; width:282.632px; height:610.443px; border-radius:var(--radius-lg);">
+        <img src="assets/21-plan-completed/redeem-savings-screen.png" alt="Redeem Savings screen" />
+      </div>
+    </div>
+
+    <div class="hc-col" style="left:1279px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Redeemed State</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">&lsquo;Redeemed&rsquo; confirmation, with invoice, support, and transaction history all in one place.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:1279px; top:246px; width:289.78px; height:617px;">
+      <div class="hc-phone-screen" style="left:5.21px; top:6.25px; width:280.36px; height:605.535px; border-radius:var(--radius-lg);">
+        <img src="assets/21-plan-completed/redemption-details-screen.png" alt="Redemption Details screen" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide-autopay-cancelled" data-slide="22" data-figma-node="393:1823">
+  <div class="hc-showcase">
+    <div class="hc-col" style="left:71px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Autopay Cancelled</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">When autopay fails, the plan stays visible with its status flagged, and a direct option to set up autopay again.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:65px; top:246.32px;">
+      <div class="hc-phone-screen" style="left:5px; top:5px;">
+        <img src="assets/22-autopay-cancelled/autopay-cancelled-screen.png" alt="Autopay Cancelled screen" />
+      </div>
+    </div>
+
+    <div class="hc-col" style="left:675px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Payment Overdue</p>
+      </div>
+      <p class="hc-caption-desc" style="width:398px;">Shows the bonus reducing daily, with a one-tap &ldquo;Top Up&rdquo; to fix it immediately.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:675px; top:246px;">
+      <div class="hc-phone-screen" style="left:5px; top:5px;">
+        <img src="assets/22-autopay-cancelled/payment-overdue-screen.png" alt="Payment Overdue screen" />
+      </div>
+    </div>
+
+    <div class="hc-col" style="left:1279px;">
+      <div class="hc-caption">
+        <div class="hc-caption-bar"></div>
+        <p class="hc-caption-title">Late Payments</p>
+      </div>
+      <p class="hc-caption-desc" style="width:368px;">A timeline showing full bonus, grace period, then daily reduction &mdash; so users know exactly what&rsquo;s at stake.</p>
+    </div>
+    <div class="hc-phone-bezel" style="left:1279px; top:246px;">
+      <div class="hc-phone-screen" style="left:5px; top:5px;">
+        <img src="assets/22-autopay-cancelled/late-payments-screen.png" alt="Late Payments screen" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide slide-interstitial interstitial-impact" data-slide="23" data-figma-node="393:531">
+  <img class="interstitial-pattern" src="assets/23-impact/circle-pattern.svg" alt="" style="left:calc(50% - 472.46px - 610.77px);" />
+  <img class="interstitial-pattern" src="assets/23-impact/circle-pattern.svg" alt="" style="left:calc(50% + 727.77px - 610.77px);" />
+  <div class="interstitial-impact-label">Impact</div>
+  <div class="interstitial-impact-line"></div>
+</section>
+
+<section class="slide slide-poc" data-slide="24" data-figma-node="393:1546">
+  <div class="poc-white-panel"></div>
+
+  <div class="poc-text-block">
+    <div class="poc-heading-group">
+      <h1 class="poc-heading">From Proof of Concept to 10+ Schemes</h1>
+      <p class="poc-subtext">The CaratLane scheme became the foundation for a white-labelled system &mdash; the same flow, adaptable to any jeweller&rsquo;s brand.</p>
+    </div>
+    <div class="poc-stats-row">
+      <div class="poc-stat" style="width:180px;">
+        <p class="poc-stat-label">Conversion Rate</p>
+        <p class="poc-stat-value">~5%</p>
+      </div>
+      <div class="poc-stat" style="width:214px;">
+        <p class="poc-stat-label">Avg SIP Value</p>
+        <p class="poc-stat-value">&#8377;20,000</p>
+      </div>
+    </div>
+    <div class="poc-inbound">
+      <p class="poc-inbound-label">Inbound Interest</p>
+      <div class="poc-inbound-quote">Palmonas reached out to host their scheme on Gullak.</div>
+    </div>
+  </div>
+
+  <div class="poc-phone poc-phone-r1" style="left:1023px; top:38px; width:226px; height:478px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/palmonas-pop.png" alt="Palmonas POP 5+1 scheme" />
+  </div>
+  <div class="poc-phone poc-phone-r1" style="left:1322px; top:40px; width:225px; height:476px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/bluestone-gold-mine.png" alt="Bluestone Gold Mine 10+1 scheme" />
+  </div>
+  <div class="poc-phone poc-phone-r1" style="left:1622px; top:40px; width:224px; height:476px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/grt-jewellers.png" alt="GRT Jewellers 100% off scheme" />
+  </div>
+
+  <div class="poc-phone poc-phone-r2" style="left:1023px; top:567px; width:225px; height:476px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/treasure-chest-edge.png" alt="Treasure Chest Edge 9+1 scheme" />
+  </div>
+  <div class="poc-phone poc-phone-r2" style="left:1322px; top:567px; width:225px; height:476px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/bluestone-grp.png" alt="Bluestone GRP 10+1 scheme" />
+  </div>
+  <div class="poc-phone poc-phone-r2" style="left:1621px; top:567px; width:225px; height:476px; border-width:1px;">
+    <img src="assets/24-poc-to-10-schemes/swarna-sakthi.png" alt="Swarna Sakthi 100% off scheme" />
+  </div>
+</section>
+
+<!-- SLIDE 25 — THANK YOU -->
+<section class="slide slide-thanks" data-slide="25">
+  <p class="thanks-text">Thank you :)</p>
+</section>
+
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="key-hint" id="hint">Use ← → to navigate</div>
+      <div class="tap-hint" id="tapHint">Tap left / right to navigate</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const progressFill = document.getElementById('progressFill');
+  const hint = document.getElementById('hint');
+  const tapHint = document.getElementById('tapHint');
+  const frameEl = document.getElementById('frame');
+
+  const FRAME_W = 1920;
+  const FRAME_H = 1080;
+
+  function isPortrait(){
+    return window.matchMedia('(orientation: portrait)').matches;
+  }
+
+  function fitFrame(){
+    const availW = isPortrait() ? window.innerHeight : window.innerWidth;
+    const availH = isPortrait() ? window.innerWidth : window.innerHeight;
+    const scale = Math.min(availW / FRAME_W, availH / FRAME_H);
+    frameEl.style.transform = 'scale(' + scale + ')';
+  }
+  fitFrame();
+  window.addEventListener('resize', fitFrame);
+  window.addEventListener('orientationchange', fitFrame);
+  if (window.visualViewport){
+    window.visualViewport.addEventListener('resize', fitFrame);
+  }
+
+  function render(){
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    progressFill.style.width = (((current + 1) / total) * 100) + '%';
+  }
+
+  function go(delta){
+    const next = current + delta;
+    if (next < 0 || next >= total) return;
+    current = next;
+    render();
+    if (hint) hint.classList.add('hidden');
+    if (tapHint) tapHint.classList.add('hidden');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){
+      e.preventDefault();
+      go(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault();
+      go(-1);
+    }
+  });
+
+  (function(){
+    let startX = 0, startY = 0, startTime = 0, startTarget = null;
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+      startTarget = e.target;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (!startTarget) return;
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      const dt = Date.now() - startTime;
+      const isInteractive = startTarget.closest && startTarget.closest('a, button, video');
+      startTarget = null;
+      if (isInteractive) return;
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 500){
+        const rect = frameEl.getBoundingClientRect();
+        if (isPortrait()){
+          const midY = rect.top + rect.height / 2;
+          go(touch.clientY < midY ? 1 : -1);
+        } else {
+          const midX = rect.left + rect.width / 2;
+          go(touch.clientX < midX ? -1 : 1);
+        }
+      }
+    }, { passive: true });
+  })();
+
+  render();
+</script>
+
+</body>
+</html>

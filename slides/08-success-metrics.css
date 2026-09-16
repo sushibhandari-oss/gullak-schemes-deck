@@ -1,0 +1,24 @@
+  /* ---- Slide 08: Success Metrics (interstitial) ---- */
+  .interstitial-success-metrics{
+    display:block; /* override base flex-centering */
+    background:
+      linear-gradient(90deg, var(--brand-500) 0%, var(--brand-500) 100%),
+      linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+    overflow:hidden;
+  }
+  .interstitial-success-metrics .interstitial-pattern{
+    position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+  }
+  .interstitial-success-metrics .interstitial-pattern-a{ left:calc(50% - 472.46px); transform:translateX(-50%); }
+  .interstitial-success-metrics .interstitial-pattern-b{ left:calc(50% + 727.77px); transform:translateX(-50%); }
+  .interstitial-success-metrics .interstitial-label-wrap{
+    position:absolute; left:58px; top:805px; padding:10px;
+    display:flex; align-items:center;
+  }
+  .interstitial-success-metrics .interstitial-label{
+    font-family: var(--font-serif); font-weight:400; font-size:160px; line-height:1.28;
+    color: var(--white); white-space:nowrap;
+  }
+  .interstitial-success-metrics .interstitial-underline{
+    position:absolute; left:1259px; top:927px; width:593px; height:auto;
+  }

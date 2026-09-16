@@ -1,0 +1,61 @@
+  /* ---- Slide 09: How will we measure success? ---- */
+  .slide-measure-success{ background: var(--bg-page); }
+  .measure-success-title{
+    position:absolute; left:100px; top:100px;
+    font-family: var(--font-serif); font-weight:400; font-size:60px; line-height:1.28;
+    color: var(--ink-plum);
+  }
+
+  .metric-card{
+    position:absolute; top:293px; width:542px; height:516px;
+    background: var(--white);
+    border:1px solid #e0a4e0; border-radius:24px;
+    box-shadow:0 4px 34px 0 rgba(120,57,114,0.17);
+    padding:28px;
+    overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .metric-card--partnerships{ left:100px; }
+  .metric-card--sip{ left:689px; }
+  .metric-card--conversion{ left:1278px; }
+
+  .metric-card .metric-badge{ position:relative; width:181px; height:181px; flex:none; }
+  .metric-card .metric-badge-cap{
+    position:absolute; top:0; left:0; width:181px; height:108.6px;
+    background:#f2edf2; border-radius:12px 12px 0 0;
+  }
+  .metric-card .metric-badge-base{
+    position:absolute; top:108.6px; left:0; width:181px; height:72.4px;
+    background:linear-gradient(to bottom, #cebbce, #f4f0f4);
+    border-radius:0 0 12px 12px;
+  }
+  .metric-card .metric-badge-icon{
+    position:absolute; overflow:hidden;
+  }
+  .metric-card .metric-badge-icon img{ position:absolute; display:block; }
+
+  /* icon slot: partnerships (shop icon, simple cover fill) */
+  .metric-badge-icon--partnerships{ left:10px; top:13px; width:151px; height:150px; }
+  .metric-badge-icon--partnerships img{ left:0; top:0; width:100%; height:100%; object-fit:cover; }
+
+  /* icon slot: average SIP (money — tightly-cropped, transparent-bg icon) */
+  .metric-badge-icon--sip{ left:22px; top:23px; width:137px; height:136px; }
+  .metric-badge-icon--sip img{ left:0; top:0; width:100%; height:100%; object-fit:contain; }
+
+  /* icon slot: conversion (funnel — tightly-cropped, transparent-bg icon) */
+  .metric-badge-icon--conversion{ left:28px; top:31px; width:125px; height:124px; }
+  .metric-badge-icon--conversion img{ left:0; top:0; width:100%; height:100%; object-fit:contain; }
+
+  .metric-text-group{
+    display:flex; flex-direction:column; gap:23px; width:100%; flex:none;
+  }
+  .metric-card--conversion .metric-text-group{ gap:20px; }
+  .metric-card .metric-label{
+    font-family: var(--font-body); font-weight:500; font-size:28px; line-height:1.5;
+    letter-spacing:2.8px; text-transform:uppercase; color:#b2b2b2;
+    margin:0;
+  }
+  .metric-card .metric-text{
+    font-family: var(--font-body); font-weight:500; font-size:36px; line-height:1.5;
+    color:#000; margin:0;
+  }

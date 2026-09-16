@@ -1,0 +1,28 @@
+/* This deck's real interstitial template is bottom-left label + rule + dark
+   textured background — different from the shared skeleton's placeholder
+   `.slide-interstitial` (centered label). Override fully here rather than
+   editing the shared base rule. */
+.slide-interstitial.slide-context{
+  display:block;
+  background:
+    linear-gradient(90deg, var(--brand-500) 0%, var(--brand-500) 100%),
+    linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+}
+.slide-context .interstitial-texture{
+  position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+}
+.slide-context .interstitial-texture-a{ left:calc(50% - 472.46px - 610.77px); }
+.slide-context .interstitial-texture-b{ left:calc(50% + 727.77px - 610.77px); }
+
+.slide-context .interstitial-label-row{
+  position:absolute; left:58px; top:805px; width:649px; padding:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-context .interstitial-label{
+  font-family: var(--font-serif); font-weight:400;
+  font-size:160px; line-height:1.28; color: var(--white);
+  white-space:nowrap; margin:0;
+}
+.slide-context .interstitial-rule{
+  position:absolute; left:707px; top:922px; width:1145px; height:auto;
+}

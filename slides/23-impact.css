@@ -1,0 +1,19 @@
+.slide-interstitial.interstitial-impact{
+  display:block;
+  background:
+    linear-gradient(90deg, rgb(50,30,52) 0%, rgb(50,30,52) 100%),
+    linear-gradient(0deg, rgb(20,60,57) 13.619%, rgb(32,91,87) 86.381%);
+}
+.interstitial-impact .interstitial-pattern{
+  position:absolute; bottom:-84.93px; width:1221.547px; height:1221.547px;
+}
+.interstitial-impact .interstitial-impact-label{
+  position:absolute; left:68px; top:815px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:160px; line-height:1.28; color: var(--white);
+  white-space:nowrap;
+}
+.interstitial-impact .interstitial-impact-line{
+  position:absolute; left:644px; top:932px; width:1208px; height:1px;
+  background: var(--white);
+}

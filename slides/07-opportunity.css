@@ -1,0 +1,38 @@
+  /* ---- Slide 07: The Opportunity ---- */
+  .slide-opportunity{ background: var(--bg-page); }
+  .opportunity-title{
+    position:absolute; left:100px; top:100px;
+    font-family: var(--font-serif); font-weight:400; font-size:60px; line-height:1.28;
+    color: var(--ink-plum);
+  }
+  .opportunity-intro{
+    position:absolute; left:100px; top:212px; width:960px;
+    font-family: var(--font-body); font-weight:400; font-size:36px; line-height:1.5;
+    color:#7a7a7a;
+  }
+  .opportunity-cards{
+    position:absolute; left:100px; top:426px;
+    display:flex; align-items:center; gap:43px;
+  }
+  .opportunity-card{
+    width:548px; height:417px;
+    background: var(--white);
+    border:1px solid #e0a4e0; border-radius:24px;
+    box-shadow:0 4px 34px 0 rgba(120,57,114,0.17);
+    padding:28px;
+    display:flex; flex-direction:column; justify-content:center;
+    gap:20px;
+  }
+  .opportunity-card .step-label{
+    font-family:'DM Sans', var(--font-body); font-weight:500;
+    font-size:28px; line-height:1.5; letter-spacing:2.8px; text-transform:uppercase;
+    color:#b2b2b2;
+  }
+  .opportunity-card .card-title{
+    font-family: var(--font-body); font-weight:500; font-size:36px; line-height:1.5;
+    color:#000;
+  }
+  .opportunity-card .card-desc{
+    font-family: var(--font-body); font-weight:400; font-size:32px; line-height:1.4;
+    color:#616161; opacity:0.7;
+  }

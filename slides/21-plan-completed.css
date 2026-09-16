@@ -1,0 +1,47 @@
+.slide-plan-completed{ background: var(--bg-page); }
+.slide-plan-completed .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:12px;
+  box-shadow: 0 4px 17px rgba(120,57,114,0.12);
+}
+.slide-plan-completed .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-plan-completed .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-plan-completed .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-plan-completed .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:24px; line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-plan-completed .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:20px; line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-plan-completed .hc-phone-bezel{
+  position:absolute;
+  background:#c1c1bf;
+  border:1px solid var(--white);
+  box-shadow: 0 0 46.3px 0 rgba(0,0,0,0.15);
+}
+.slide-plan-completed .hc-phone-screen{
+  position:absolute;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+}
+.slide-plan-completed .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+.slide-plan-completed .hc-phone-screen-cropped-21a img{
+  position:absolute; left:-54.89%; top:0; width:209.78%; height:100%;
+  object-fit:fill;
+}
+.slide-plan-completed .hc-phone-screen-cropped-21b img{
+  position:absolute; left:-0.02%; top:0; width:100.03%; height:118.07%;
+  object-fit:fill;
+}

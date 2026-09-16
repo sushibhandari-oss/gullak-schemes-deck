@@ -1,0 +1,50 @@
+.slide-homepage-card{ background: var(--bg-page); }
+.slide-homepage-card .hc-showcase{
+  position:absolute; left:86px; top:77px; width:1728px; height:926px;
+  background: var(--white);
+  border-radius:12px;
+  box-shadow: 0 4px 17px rgba(120,57,114,0.12);
+}
+.slide-homepage-card .hc-col{
+  position:absolute; top:69px; width:368px;
+  display:flex; flex-direction:column; gap:17px;
+}
+.slide-homepage-card .hc-caption{
+  display:flex; align-items:center; gap:10px;
+}
+.slide-homepage-card .hc-caption-bar{
+  width:6px; height:24px; background:#000;
+}
+.slide-homepage-card .hc-caption-title{
+  font-family:'DM Sans', var(--font-body); font-weight:600;
+  font-size:24px; line-height:1.5; color:#000; white-space:nowrap;
+}
+.slide-homepage-card .hc-caption-desc{
+  font-family: var(--font-body); font-weight:400;
+  font-size:20px; line-height:1.4; color:#353535; opacity:0.7;
+}
+.slide-homepage-card .hc-phone-bezel{
+  position:absolute;
+  background:#c1c1bf;
+  border:1px solid var(--white);
+  border-radius:25px;
+  box-shadow: 0 0 46.3px 0 rgba(0,0,0,0.15);
+}
+.slide-homepage-card .hc-phone-screen{
+  position:absolute;
+  overflow:hidden;
+  border:0.5px solid var(--white);
+}
+.slide-homepage-card .hc-phone-screen img{
+  display:block; width:100%; height:100%; object-fit:cover;
+}
+.slide-homepage-card .hc-phone-screen-cropped img{
+  position:absolute; left:-61.94%; top:0; width:223.88%; height:100%;
+  object-fit:fill;
+}
+.slide-homepage-card .hc-highlight-box{
+  position:absolute; left:48px; top:631px; width:313px; height:164px;
+  border-radius:19px;
+  border:1px solid #eb9422;
+  background: rgba(240,237,222,0.23);
+}

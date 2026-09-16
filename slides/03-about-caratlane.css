@@ -1,0 +1,46 @@
+.slide-about-caratlane{ background: var(--bg-page); }
+
+.slide-about-caratlane .ac-heading{
+  position:absolute; left:100px; top:109px;
+  font-family: var(--font-serif); font-weight:400;
+  font-size:60px; line-height:1.28; color: var(--ink-plum);
+  white-space:nowrap;
+}
+
+.slide-about-caratlane .ac-body{
+  position:absolute; left:100px; top:218px; width:684px;
+  display:flex; flex-direction:column; gap:64px;
+}
+.slide-about-caratlane .ac-intro{
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a; margin:0;
+}
+
+.slide-about-caratlane .ac-stats{
+  display:flex; flex-direction:column; gap:48px; width:627px;
+}
+.slide-about-caratlane .ac-stat{
+  display:flex; align-items:center; gap:17px;
+}
+.slide-about-caratlane .ac-stat-align-start{ align-items:flex-start; }
+.slide-about-caratlane .ac-stat-icon{
+  flex:none; width:60px; height:60px; border-radius:999px;
+  background:var(--white); border:1px solid #e3d4e8;
+  display:flex; align-items:center; justify-content:center;
+}
+.slide-about-caratlane .ac-stat-icon img{ width:40px; height:40px; }
+.slide-about-caratlane .ac-stat:first-child .ac-stat-icon img{ width:36px; height:36px; }
+.slide-about-caratlane .ac-stat-text{
+  margin:0;
+  font-family: var(--font-body); font-weight:400;
+  font-size:36px; line-height:1.5; color:#7a7a7a;
+}
+.slide-about-caratlane .ac-strong{ font-weight:500; color:#000; }
+
+.slide-about-caratlane .ac-visual{
+  position:absolute; left:942px; top:0; width:978px; height:1080px;
+  overflow:hidden;
+}
+.slide-about-caratlane .ac-visual img{
+  width:100%; height:100%; object-fit:cover;
+}
